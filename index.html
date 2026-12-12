@@ -3955,10 +3955,10 @@ function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S 
   $('#pcCount').textContent = `${shs.length} pages · A4`; document.body.classList.add('papercopy'); P.hidden = false; P.scrollTop = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); }
 /* the order slip under the magazine. There is one way to order: Send order, which sends her issue to the magazine (Glitch) as a print order. (By email was taken out again.)
    PRINT_ORD.want.print / .email: '' not ordered, 'sending', 'sent', 'failed', 'off' (a test run, or a sheet script that takes no files: the order is then the row in the sheet only) */
-const ORDER_WAYS = { print: ['Send order', 'print order', 'Order sent. Your issue is with Glitch Magazine now.', 'Order sent'] };
-function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, '“Send order” sends your issue to Glitch Magazine as a print order.'));
+const ORDER_WAYS = { print: ['Send order', 'print order', 'Order sent. Now fill in your details below on this page, and your issue goes to print.', 'Order sent'] };
+function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, '“Send order” sends your issue to Glitch Magazine.'), el('span', null, 'It is printed once you fill in your details, below on this page.'));
   Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $('#pcPrint');
-    if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : `${w[2]}${window.GLITCH_TEST ? ' (Test run: nothing was sent.)' : ''}`));
+    if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : w[2]));
     btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[3]} ✓`; });
   $('#pcSlip').replaceChildren(box); }
 /* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
