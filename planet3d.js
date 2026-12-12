@@ -192,6 +192,7 @@ function buildGallery(def){
    In the grab game there is no Atelier Bank: the art hangs on wires from the ceiling, around the place where she arrives.
    She walks up to a picture and takes it. PLANET.dropMode = true turns this on (the bank is taken away, walls and all).
    lift(id) takes a picture off its wires as she takes it, putBack(id) hangs it again, take(id) keeps it with her (the wires stay, empty) */
+let PEND = 0; /* pictures of hanging pages that are still loading */
 const DROPS = []; let DROP_MODE = false, VERSIONS = {}, EXTRAS = [], ORIGS = {}; /* EXTRAS: pictures of pages from older issues, hanging higher up all around; she cannot take those */ /* VERSIONS: for each work id, the pictures of its versions with AI (set by the page before dropMode). Each hangs as a page of its own */
 function setDropMode(v){ DROP_MODE = !!v;
   /* the bank is not drawn, and its walls and floor no longer stop her */
@@ -217,7 +218,7 @@ function pageTextures(w, i, ver, lo){ const K = lo ? 0.5 : 1, mk = () => { const
     g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = right ? 'right' : 'left'; g.fillText(String(6 + i).padStart(2, '0'), right ? 720 : 48, 998); ft.needsUpdate = true; };
   { const g = B.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#ebe8df'; g.fillRect(0, 0, 768, 1024); head(g); for (let c = 0; c < 3; c++) lines(g, 48 + c * 230, 104, 212, 64, 70 + i * 3 + c);
     g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = i % 2 ? 'right' : 'left'; g.fillText(String(7 + i).padStart(2, '0'), i % 2 ? 720 : 48, 998); bt.needsUpdate = true; }
-  draw(null); const im = new Image(); im.onload = () => draw(im); im.src = w.src; return { ft, bt }; }
+  draw(null); const im = new Image(); PEND++; im.onload = () => { PEND--; draw(im); }; im.onerror = () => { PEND--; }; im.src = w.src; return { ft, bt }; }
 /* one hanging page. w: its work; src: its picture; ver: 0 for the page itself, 1, 2, ... for the Archive's AI versions of it */
 /* a sheet of paper, not a board: it bows a little towards the bottom, and one bottom corner curls up. Its top edge, where the clips hold it, is at y = 0 */
 function pageGeo(W, H, i){ const geo = new THREE.PlaneGeometry(W, H, 14, 18), p = geo.attributes.position, r = i % 2 ? -1 : 1;
@@ -269,7 +270,7 @@ function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terr
     /* the 3D effect: the picture is its own layer, floating in front of its paper. It comes further out as she walks up to the page.
        The layer sits over the picture box of the page and is cropped the same way (filling the box, keeping the top) */
     const pw = W * 0.875, ph = H * 0.674, fl = new THREE.Group(); fl.position.set(0, -0.03 - H * 0.4268, H * 0.05); T.add(fl);
-    const ptex = ARTLOAD.load(src, tx => { const ar = tx.image.width / tx.image.height, box = pw / ph; if (ar < box){ tx.repeat.set(1, ar / box); tx.offset.set(0, (1 - ar / box) * 0.88); } else { tx.repeat.set(box / ar, 1); tx.offset.set((1 - box / ar) / 2, 0); } }); ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
+    PEND++; const ptex = ARTLOAD.load(src, tx => { PEND--; const ar = tx.image.width / tx.image.height, box = pw / ph; if (ar < box){ tx.repeat.set(1, ar / box); tx.offset.set(0, (1 - ar / box) * 0.88); } else { tx.repeat.set(box / ar, 1); tx.offset.set((1 - box / ar) / 2, 0); } }, undefined, () => { PEND--; }); ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: ptex, emissive: 0xffffff, emissiveMap: ptex, emissiveIntensity: 0.5, roughness: 0.5 })); fl.add(pic); let rimM;
     /* a thin bright edge behind the floating picture, so it reads as a separate layer */
     { const rim = new THREE.Mesh(new THREE.PlaneGeometry(pw + 0.03, ph + 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); rim.position.z = -0.004; fl.add(rim); rimM = rim.material; }
@@ -302,7 +303,7 @@ ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.
   if (d.spent && !d.dim) dimPage(d);
   /* the lamp goes out when its page is in her magazine */
   if (d.lamp){ const L = d.lamp, want = d.state === 'gone' ? 0 : 1; if (Math.abs(L.on - want) > 0.004){ L.on = damp(L.on, want, 3, dt); if (Math.abs(L.on - want) < 0.01) L.on = want; L.spot.intensity = L.I * L.on; L.beam.material.opacity = 0.09 * L.on; L.beam.visible = L.pool.visible = L.on > 0.02; L.pool.material.opacity = 0.12 * L.on; L.strip.material = L.on > 0.3 ? LAMP_ON : STEEL; L.col.visible = L.on > 0.02; L.way.material.opacity = (0.25 + 0.6 * L.on); }
-    if (L.col.visible) L.col.material.opacity = (0.2 + 0.07 * Math.sin(t * 2.2 + d.i)) * L.on; }
+    if (L.col.visible) L.col.material.opacity = (0.2 + 0.07 * Math.sin(t * 2.2 + d.i)) * L.on * clamp((Math.hypot(PL.pos.x - d.view.x, PL.pos.z - d.view.z) - 1.5) / 2.5, 0, 1); }
   if (d.state === 'rest' || d.state === 'back'){ const near = NEAR && NEAR.id === d.id && NEAR.ver === d.ver && !d.spent; let dy = 0, sw = 1;
     /* a page hanging between the camera and her fades away, so it never covers her */
     { const cx = PL.pos.x - camera.position.x, cz = PL.pos.z - camera.position.z, L = Math.hypot(cx, cz) || 1, px = d.x - camera.position.x, pz = d.z - camera.position.z, along = (px * cx + pz * cz) / (L * L), side = Math.abs(px * cz - pz * cx) / L;
@@ -319,7 +320,8 @@ ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.
     d.ring.material.opacity = damp(d.ring.material.opacity, d.spent ? 0 : near ? 0.95 : 0.4 + 0.15 * Math.sin(t * 2.2 + d.i), 6, dt); }
   else if (d.state === 'lift'){ /* she does not take it down with her hands: the page stays on its wires, comes forward a little and lights up while she chooses */ const k = clamp((t - d.t0) / 0.4, 0, 1);
     d.pop = damp(d.pop, 1, 6, dt); d.fl.position.z = d.H * (0.03 + 0.1 * d.pop); d.fl.scale.setScalar(1 + 0.06 * d.pop); T.rotation.x *= 0.85; T.rotation.z *= 0.85; g.scale.setScalar(1 + 0.04 * k); d.ring.material.opacity = damp(d.ring.material.opacity, 0.95, 6, dt);
-    if (k >= 1){ d.state = 'held'; GRAB.mode = 'hold'; } } }); });
+    if (k >= 1){ d.state = 'held'; GRAB.mode = 'hold'; } }
+  else if (d.state === 'gone' && d.fade > 0){ d.fade = Math.max(0, d.fade - dt / 0.6); d.mats.forEach(m => { m.transparent = true; m.opacity = d.fade; }); if (d.fade <= 0) g.visible = false; } }); });
 /* the page she is at (or has in her hands) of a work: the one she took, else the one she stands at, else the page itself */
 let LIFTED = null, LASTNEAR = null; /* LASTNEAR: the last page she stood at; NEAR is cleared while the game is paused, as it is when she takes one */
 const dropOf = id => (LIFTED && LIFTED.id === id ? LIFTED : null) || (LASTNEAR && LASTNEAR.id === id && DROPS.find(d => d.id === id && d.ver === LASTNEAR.ver)) || DROPS.find(d => d.id === id && !d.ver);
@@ -795,7 +797,7 @@ function updatePlayer(dt, t){
   let fwd = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), side = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0);
   if (stickIn.on){ fwd = -stickIn.y; side = stickIn.x; } if (paused || LOCK || (GRAB.mode === 'put' && !GRAB.landed)){ fwd = 0; side = 0; }
   /* taking a page: she turns to it as she reaches; laying it on her magazine she turns to the camera, so the player sees it */
-  if (GRAB.mode === 'reach' && GRAB.d) PL.yaw = angLerp(PL.yaw, Math.atan2(GRAB.d.x - PL.pos.x, GRAB.d.z - PL.pos.z), 1 - Math.exp(-dt * 9));
+  if (GRAB.mode === 'reach' && GRAB.d) PL.yaw = angLerp(PL.yaw, Math.atan2(GRAB.d.x - PL.pos.x, GRAB.d.z - PL.pos.z), 1 - Math.exp(-dt * 6));
   if (GRAB.mode === 'put' && !GRAB.landed) PL.yaw = angLerp(PL.yaw, Math.atan2(camera.position.x - PL.pos.x, camera.position.z - PL.pos.z), 1 - Math.exp(-dt * 7));
   /* while the Archive is talking she stays put and turns to face it */
   if (LOCK && FOCUS){ PL.yaw = angLerp(PL.yaw, Math.atan2(WELL.x - PL.pos.x, WELL.z - PL.pos.z), 1 - Math.exp(-dt * 3)); }
@@ -852,7 +854,7 @@ function updateCamera(dt){
   /* the intro: the camera comes in low over her shoulder, looking up past her at the Archive's tower of monitors talking to her */
   FK = damp(FK, FOCUS ? 1 : 0, 1.8, dt); let dist = CAMS.dist, pitch = CAMS.pitch;
   /* as she reaches for a page the camera comes round behind her, so the page and her hand are in the picture (on a phone the page was often off the edge) */
-  if ((GRAB.mode === 'reach' || GRAB.mode === 'hold') && GRAB.d){ CAMS.yaw = angLerp(CAMS.yaw, Math.atan2(PL.pos.x - GRAB.d.x, PL.pos.z - GRAB.d.z) + chaseOff(), 1 - Math.exp(-dt * 5)); CAMS.pitch = damp(CAMS.pitch, 0.02, 4, dt); }
+  if ((GRAB.mode === 'reach' || GRAB.mode === 'hold') && GRAB.d){ CAMS.yaw = angLerp(CAMS.yaw, Math.atan2(PL.pos.x - GRAB.d.x, PL.pos.z - GRAB.d.z) + chaseOff(), 1 - Math.exp(-dt * 3.2)); CAMS.pitch = damp(CAMS.pitch, 0.06, 3, dt); }
   GK = damp(GK, GRAB.mode === 'put' ? 1 : 0, 5, dt); if (GK > 0.001){ dist = lerp(dist, Math.min(dist, 2.5), GK); pitch = lerp(pitch, 0.22, GK); tgt.y -= 0.22 * GK; }
   if (FK > 0.001){ const dx = WELL.x - PL.pos.x, dz = WELL.z - PL.pos.z, dl = Math.hypot(dx, dz) || 1, behind = Math.atan2(-dx, -dz) + 0.32;
     if (FOCUS) CAMS.yaw = angLerp(CAMS.yaw, behind, 1 - Math.exp(-dt * 1.6));
@@ -1015,6 +1017,11 @@ function frame(){ if (!running) return; const dt = Math.min(0.05, clock.getDelta
 window.PLANET = {
   build(cats){ cats.forEach((c, i) => { const G = buildGallery({ key: c.key, name: c.name, at: S['gal' + (i + 1)], works: c.works }); c.works.forEach(w => { if (w.files) placeShards(G, w.id, w.files); }); }); },
   say(sec = 3){ LUMI.talk = sec; }, shardsLeft(workId){ return SHARDS.filter(s => s.workId === workId && !s.found).length; },
+  /* before she lands (the page calls this while the tunnel still covers the screen): every shader is compiled, and every picture that has loaded is sent to the graphics card, a few at a time. So none of that is left to do while she is looking. pending: pictures still loading. done is called when it is finished */
+  get pending(){ return PEND; },
+  warm(done){ const list = [], seen = new Set(); try { resize(); renderer.compile(scene, camera); } catch (e) {}
+    scene.traverseVisible(o => { (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []).forEach(m => ['map', 'emissiveMap'].forEach(k => { const t = m[k], im = t && t.image; if (t && !seen.has(t) && im && (im.width || im.videoWidth) && im.complete !== false){ seen.add(t); list.push(t); } })); });
+    const step = () => { for (let k = 0; k < 5 && list.length; k++){ try { renderer.initTexture(list.pop()); } catch (e) {} } if (list.length) setTimeout(step, 12); else if (done) done(); }; step(); },
   prepare(){ resize(); camera.position.set(-12, 60, 26); camera.lookAt(0, 0, 0); renderer.compile(scene, camera); renderer.render(scene, camera); },
   start(){ resize(); setTimeout(resize, 50); running = true; paused = false; simT = 0; INTRO_K = 0; PL.pos.copy(START); PL.pos.y = terrainH(START.x, START.z); PL.vel.set(0, 0, 0); PL.yaw = Math.PI;
     CAMS.yaw = 0; CAMS.pitch = 0.17; CAMS.dist = 3.4; CAMS.look.copy(PL.pos); CAMS.pos.set(PL.pos.x - 12, PL.pos.y + 60, PL.pos.z + 26);
@@ -1032,7 +1039,7 @@ window.PLANET = {
     DROPS.forEach(e => { if (e.id === id && e !== d){ e.spent = true; if (ver && e.ver === ver){ e.state = 'gone'; e.g.visible = false; if (e.ring) e.ring.visible = false; } } }); if (LIFTED === d) LIFTED = null;
     /* src: the picture of the page as she made it, onLand: called when the sheet lies on her magazine. With the sheet in her hand she lays it on; with no sheet (or the Archive not running) it is on at once */
     /* the transfer: a sheet with her page on it leaves the place where the page hung and flies into the magazine in her hand, getting smaller on the way */
-    if (GRAB.mode === 'hold' && d && running){ SHEET.load(src); GRAB.from = { p: new V3(d.x, d.top - d.H / 2, d.z), q: d.g.quaternion.clone(), s: d.H / 0.27 }; SHEET.m.position.copy(GRAB.from.p); SHEET.m.quaternion.copy(GRAB.from.q); SHEET.m.scale.setScalar(GRAB.from.s); SHEET.m.visible = true; GRAB.mode = 'put'; GRAB.t0 = simT; GRAB.landed = false; GRAB.onLand = onLand || null; } else { SHEET.m.visible = false; SHEET.m.scale.setScalar(1); TRAIL.off(); GRAB.from = null; GRAB.mode = ''; GRAB.landed = true; if (onLand) onLand(); } },
+    if (GRAB.mode === 'hold' && d && running){ SHEET.load(src); d.g.visible = true; d.fl.visible = false; d.fade = 1; /* the sheet starts where the picture floats in front of its paper, at the picture's height */ d.g.updateWorldMatrix(true, true); GRAB.from = { p: d.fl.getWorldPosition(new V3()), q: d.g.quaternion.clone(), s: d.H * 0.674 / 0.27 }; SHEET.m.position.copy(GRAB.from.p); SHEET.m.quaternion.copy(GRAB.from.q); SHEET.m.scale.setScalar(GRAB.from.s); SHEET.m.visible = true; GRAB.mode = 'put'; GRAB.t0 = simT; GRAB.landed = false; GRAB.onLand = onLand || null; } else { SHEET.m.visible = false; SHEET.m.scale.setScalar(1); TRAIL.off(); GRAB.from = null; GRAB.mode = ''; GRAB.landed = true; if (onLand) onLand(); } },
   /* for the tests: where the taking is, and how well the cover of the magazine faces the camera (1 is straight at it) */
   get _grab(){ rose.g.updateWorldMatrix(true, true); const n = new V3(-1, 0, 0).transformDirection(MAGHAND.m.matrixWorld), mp = MAGHAND.m.getWorldPosition(new V3()), c = camera.position.clone().sub(mp).normalize();
     return { mode: GRAB.mode, camD: +camera.position.distanceTo(PL.pos).toFixed(2), sheet: SHEET.m.visible, landed: GRAB.landed, coverToCam: +n.dot(c).toFixed(2), coverUp: +n.y.toFixed(2), magY: +(mp.y - PL.pos.y).toFixed(2), sheetY: +(SHEET.m.position.y - PL.pos.y).toFixed(2), sheetToMag: +SHEET.m.position.distanceTo(MAGA.getWorldPosition(new V3())).toFixed(2), lift: GRAB.d ? GRAB.d.state : '', pageScale: GRAB.d ? +GRAB.d.g.scale.x.toFixed(2) : 0 }; },

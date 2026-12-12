@@ -29,7 +29,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=101"></script>
+<script type="module" src="planet3d.js?v=103"></script>
 <script src="layoutdesk.js?v=9"></script>
 <script type="module" src="hall3d.js?v=4"></script>
 <style>
@@ -277,7 +277,8 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
    giant type over its top and bottom, and the two words she chooses with beside it. At the far left and right hang small grey copies in slowly moving columns
    (left the page as it was made, right its versions with AI); they never come under the text. Only the version that is showing is in colour (pickAi) */
 #aiPick{position:fixed;inset:0;z-index:86;background:#08080b;color:#f4f4f2;font-family:var(--display);overflow:hidden;outline:none;--mx:0;--my:0;--bar:52px;--foot:64px;--ph:min(56vh,62vw);--pw:calc(var(--ph)*.75);--cy:47%;--fs:calc(var(--ph)*.27);--tz:15vw;--hair:rgba(244,244,242,.16);--cond:"Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif}
-#aiPick[hidden]{display:none}
+#aiPick[hidden]{display:none}#aiPick.soft{animation:apSoft .45s ease both}@keyframes apSoft{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#aiPick.soft{animation:none}}
 /* the small copies: only in the outer strips, faded out towards the middle */
 #aiPick .apwall{position:absolute;left:0;right:0;top:var(--bar);bottom:var(--foot);overflow:hidden;perspective:1200px;
   -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(var(--tz) - 3vw),transparent calc(var(--tz) + 3vw),transparent calc(100% - var(--tz) - 3vw),#000 calc(100% - var(--tz) + 3vw),#000 100%);
@@ -353,7 +354,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 @media(max-width:480px){#aiPick .apshopchip{display:none}#aiPick .aptab{padding:5px 10px}}
 /* the pages she still has to take, marked on the screen: a tag over each one she can see, an arrow at the edge of the screen for each one she cannot */
 #wayMarks{position:absolute;inset:0;pointer-events:none;overflow:hidden}#wayMarks[hidden]{display:none}
-.wm{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.wm[hidden]{display:none}
+.wm{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;transition:opacity .3s}.wm.off{opacity:0}
 .wm i{position:absolute;left:-7px;top:-17px;width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:11px solid #8ff0ff;transform-origin:7px 17px;filter:drop-shadow(0 0 6px rgba(143,240,255,.85))}
 .wm div{position:absolute;left:0;top:0;transform:translate(-50%,-100%) translateY(-4px);display:flex;align-items:center;gap:7px;white-space:nowrap;font:700 10.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#8ff0ff;padding:5px 10px;border-radius:999px;background:rgba(8,10,16,.84);border:1.5px solid rgba(143,240,255,.7);box-shadow:0 0 16px rgba(143,240,255,.22)}
 .wm div span{color:#d5dae3;font-weight:600;letter-spacing:.06em}
@@ -444,14 +445,21 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #printCopy{position:fixed;inset:0;z-index:95;background:#2a2b31;overflow:auto;font-family:var(--display)}#printCopy[hidden]{display:none}
 #printCopy .pcbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#121318;border-bottom:1px solid #2a2d38;color:#eef1f5}
 #printCopy .pcbar b{font-weight:900;font-size:15px}#printCopy .pcbar span{font-size:12.5px;color:#9aa0b0;margin-right:auto}
-#pcSheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,330px));justify-content:center;gap:26px;padding:28px 18px 60px}
+@media(max-width:560px){#printCopy .pcbar{flex-wrap:wrap;gap:8px 10px;padding:10px 14px}#printCopy .pcbar b{white-space:nowrap}#printCopy .pcbar span{flex:1 0 calc(100% - 160px);margin:0}#printCopy .pcbar .btn{white-space:nowrap;padding:10px 10px;font-size:10.5px;letter-spacing:.05em}#pcBack{margin-left:auto}}
+#pcSheets{display:flex;flex-direction:column;align-items:center;gap:46px;padding:44px 18px 30px}
+.pcs{position:relative;display:flex;width:min(100%,700px);box-shadow:0 18px 50px rgba(0,0,0,.55)}.pcs.one{width:min(70%,350px)}
+.pcs .pcp{flex:1 1 50%;min-width:0;box-shadow:none}
+.pcs::before{content:attr(data-l);position:absolute;left:0;top:-22px;font:700 10.5px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#9aa0b0}
+.pcs:not(.one)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.24) 46%,rgba(0,0,0,.4) 50%,rgba(0,0,0,.24) 54%,rgba(0,0,0,0));pointer-events:none}
+#pcSlip{max-width:700px;margin:0 auto 64px;padding:0 18px;color:#d5dae3;font-size:13px;line-height:1.6}#pcSlip div{padding:16px 18px;border:1.5px dashed #5a5f70;border-radius:10px;background:#1b1c22}
+#pcSlip b{display:block;font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#eef1f5;margin-bottom:6px}#pcSlip span{display:block}#pcSlip em{display:block;margin-top:8px;font-style:normal;font-weight:700;color:#8ff0ff}
 .pcp{position:relative;aspect-ratio:210/297;overflow:hidden;background:#fff;color:#17171b;container-type:inline-size;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 .pcp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .pcp .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
 .pcp .mast{position:absolute;left:0;right:0;top:0;height:50cqw;font-size:0;color:transparent;background:url(art/glitch-logo.png) 50% 2.5cqw/84cqw auto no-repeat,linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.4) 55%,rgba(0,0,0,0));filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.55));-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pcp .iss{position:absolute;left:0;right:0;top:33.5cqw;text-align:center;font-size:2.3cqw;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 0 .8cqw rgba(0,0,0,.9),0 0 2cqw rgba(0,0,0,.6)}
 .pcp .lines{position:absolute;left:7cqw;right:7cqw;bottom:7cqw;display:grid;gap:1.6cqw;color:#fff}.pcp .lines b{font-weight:900;font-size:8.4cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}.pcp .lines span{font-size:3cqw;font-weight:600}
-.pcp .cap{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:3cqw 5cqw 3.4cqw;display:flex;justify-content:space-between;align-items:baseline;gap:4cqw;font-size:2.3cqw;line-height:1.4}.pcp .cap b{font-weight:800}.pcp .cap i{font-style:normal;font-weight:800;flex:none}
+.pcp .cap{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:2cqw 5cqw 2.2cqw;display:flex;justify-content:space-between;align-items:baseline;gap:4cqw;font-size:2.1cqw;line-height:1.35}.pcp .cap b{font-weight:800}.pcp .cap i{font-style:normal;font-weight:800;flex:none}
 .pcol .pcin{position:absolute;inset:0;padding:9cqw 8cqw 8cqw;display:grid;grid-template-rows:auto 1fr auto;gap:5cqw}
 .pcol h2{margin:0;font-weight:900;font-size:9cqw;line-height:.95;letter-spacing:-.03em;text-transform:uppercase;color:#17171b}
 .pcol .rows{align-self:start;border-bottom:.25cqw solid #17171b}
@@ -463,9 +471,10 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
   body.papercopy,html:has(body.papercopy){background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
   body.papercopy>*:not(#printCopy){display:none!important}
   body.papercopy #printCopy{display:block!important;position:static;background:#fff;overflow:visible}
-  body.papercopy #printCopy .pcbar{display:none}body.papercopy #pcSheets{display:block;padding:0}
+  body.papercopy #printCopy .pcbar,body.papercopy #pcSlip{display:none}body.papercopy #pcSheets{display:block;padding:0}
+  body.papercopy .pcs{display:block;width:auto;box-shadow:none}body.papercopy .pcs::before,body.papercopy .pcs::after{display:none}
   body.papercopy .pcp{width:210mm;height:296.5mm;aspect-ratio:auto;box-shadow:none;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body.papercopy .pcp:last-child{break-after:auto}}
+  body.papercopy .pcs:last-child .pcp:last-child{break-after:auto}}
 /* the last screen is one cover, centred */
 .magspread.solo{grid-template-columns:minmax(0,480px);justify-content:center;box-shadow:none}.magspread.solo .mpage{box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .proof .psay{margin:0;font:italic 700 clamp(17px,2.3vw,22px)/1.42 var(--display);color:#17171b;max-width:32ch}
@@ -1087,9 +1096,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="card">
     <img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false">
     <h1 class="silver">The Perception Paradox</h1>
-    <p>Lumi is an editor at Glitch Magazine, checking the final details of issue 08 before it goes out tomorrow. Then, suddenly, something goes wrong with her computer: some of the art gets mixed up, and no one can tell any more who made what.</p>
-    <p>She has one night to fix everything. The only way: go inside the machine’s memory, where every picture is still kept.</p>
-    <p id="printPromise"><b>Tonight issue 08 of Glitch gets lost.</b> Its pages hang inside the Archive. Pick them up, choose if you want AI in them or not, and build the magazine again with your name on it.</p>
+    <p>Lumi is an editor at Glitch Magazine, checking the final details of issue 08 before it goes out tomorrow. Then, suddenly, something goes wrong with her computer: the whole issue is gone.</p>
+    <p id="printPromise">She has one night to make the magazine again. The only way: go inside the machine’s memory, where every page is still kept, and choose how much AI you want on each one.</p>
     <form class="who" id="whoForm" autocomplete="off" onsubmit="return false">
       <span class="eyebrow">Before you start</span>
       <label><span>Email</span><input id="pEmail" type="email" maxlength="80" placeholder="you@example.com" required></label>
@@ -1245,7 +1253,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <button class="apword no" id="apNo" type="button"><b>No AI</b><i>Keep it as made</i></button>
   <button class="apword ai" id="apYes" type="button"><b>With AI</b><i>See the versions ▶</i></button>
   <button class="apdrawbtn" id="apDraw" type="button">✎ Personalise</button>
-  <div class="appanel" id="apPanel" hidden><b id="apTitle">Personalise</b><p id="apHow"></p><label class="apai apver" id="apVerRow"><span>No AI</span><input type="range" id="apVer" min="0" max="600" step="1" value="300" aria-label="How much AI on the page"><span>Most AI</span></label><div class="apacts" id="apSteps" hidden></div><p class="apadds" id="apAdds" hidden></p><div class="aptabs" id="apTabs" role="tablist" aria-label="Tools"><button class="aptab" id="apTabFx" type="button" role="tab" aria-controls="apFx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg><span>Filters</span></button><button class="aptab" id="apTabAi" type="button" role="tab" aria-controls="apVerRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 3v4M17 5h4"/></svg><span>Version</span></button><button class="aptab" id="apTabPaint" type="button" role="tab" aria-controls="apPaint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c.3-2.6 1.6-4 3.6-4 1.6 0 2.9 1.2 2.9 2.7C10.500 20.500 7 21 4 20z"/><path d="M10 15.500L18.500 4.500l1.800 1.400L12 17"/></svg><span>Brush</span></button><button class="aptab" id="apTabFill" type="button" role="tab" aria-controls="apFill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="13" height="11" stroke-dasharray="2.600 2.400"/><path d="M14 12l6.500 2.500-2.800 1 1.600 3.200-1.400.700-1.600-3.200-2.300 1.800z"/></svg><span>Select</span></button><button class="aptab" id="apTabAdjust" type="button" role="tab" aria-controls="apAdjust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 12h2M10 12h10M4 17h9M17 17h3"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Adjust</span></button></div>
+  <div class="appanel" id="apPanel" hidden><b id="apTitle">Personalise</b><p id="apHow"></p><label class="apai apver" id="apVerRow"><span>No AI</span><input type="range" id="apVer" min="0" max="600" step="1" value="300" aria-label="How much AI on the page"><span>More AI</span></label><div class="apacts" id="apSteps" hidden></div><p class="apadds" id="apAdds" hidden></p><div class="aptabs" id="apTabs" role="tablist" aria-label="Tools"><button class="aptab" id="apTabFx" type="button" role="tab" aria-controls="apFx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg><span>Filters</span></button><button class="aptab" id="apTabAi" type="button" role="tab" aria-controls="apVerRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 3v4M17 5h4"/></svg><span>Version</span></button><button class="aptab" id="apTabPaint" type="button" role="tab" aria-controls="apPaint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c.3-2.6 1.6-4 3.6-4 1.6 0 2.9 1.2 2.9 2.7C10.500 20.500 7 21 4 20z"/><path d="M10 15.500L18.500 4.500l1.800 1.400L12 17"/></svg><span>Brush</span></button><button class="aptab" id="apTabFill" type="button" role="tab" aria-controls="apFill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="13" height="11" stroke-dasharray="2.600 2.400"/><path d="M14 12l6.500 2.500-2.800 1 1.600 3.200-1.400.700-1.600-3.200-2.300 1.800z"/></svg><span>Select</span></button><button class="aptab" id="apTabAdjust" type="button" role="tab" aria-controls="apAdjust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 12h2M10 12h10M4 17h9M17 17h3"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Adjust</span></button></div>
     <div class="appane" id="apFx" role="tabpanel" hidden><div class="apfxrow" id="apFxRow" role="group" aria-label="Filters for the whole page"></div></div>
     <div class="appane" id="apPaint" role="tabpanel"><div class="apbrushes" id="apBrushes"></div><label class="apai" id="apSizeRow"><span>Size</span><input type="range" id="apSize" min="0" max="100" step="1" value="43" aria-label="Size of the brush or the eraser"></label><div class="apopts" id="apOpts" role="group" aria-label="The look of your lines"></div>
     <div class="apmore" id="apMore" hidden><div class="apbrushes" id="apBrushes2"></div><label class="apai" id="apAiRow"><span>Just my line</span><input type="range" id="apAi" min="0" max="100" step="1" value="40" aria-label="How much the Archive adds to your drawing"><span>Archive adds more</span></label><button class="btn ghost" id="apMirror" type="button" aria-pressed="false">Mirror</button></div></div>
@@ -1260,8 +1268,9 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 </div>
 <!-- the paper copy: her issue as A4 sheets, shown before it goes to the printer -->
 <div id="printCopy" hidden>
-  <div class="pcbar"><b>Your paper copy</b><span id="pcCount"></span><button class="btn ghost" id="pcBack" type="button">Back</button><button class="btn" id="pcPrint" type="button">Print ▶</button></div>
+  <div class="pcbar"><b>Order your issue</b><span id="pcCount"></span><button class="btn ghost" id="pcBack" type="button">Back</button><button class="btn" id="pcPrint" type="button">Printed copy ▶</button><button class="btn" id="pcMail" type="button">By email ▶</button></div>
   <div id="pcSheets"></div>
+  <div id="pcSlip"></div>
 </div>
 <!-- rubber-stamp ink for the proof approval stamp: wobbly edges and small dry patches -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="stampInk" x="-4%" y="-8%" width="108%" height="116%">
@@ -2071,7 +2080,7 @@ const GRAB = window.GLITCH_MODE !== 'hall'; if (GRAB) document.body.classList.ad
 /* DROP: in the grab game there is no Atelier Bank. The art hangs on wires around the place where she arrives in the Archive, and she takes it from there (planet3d.js, "hanging art").
    Set it to false to get the bank back, with the art on its wall */
 const DROP = GRAB;
-const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE){ document.title = 'The Perception Paradox · the long hall'; const pp = $('#printPromise'); if (pp) pp.hidden = true; }
+const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE){ document.title = 'The Perception Paradox · the long hall'; const pp = $('#printPromise'); if (pp) pp.textContent = 'She has one night to get it back. The only way: go inside the machine’s memory, where every picture is still kept.'; }
 const SERIES = [{ key: 'chrome', name: 'Chrome', side: -1, n: 6 }, { key: 'bloom', name: 'Bloom', side: 1, n: 4 }]
   .map(s => Object.assign(s, { pick1: null, pick2: null, guess: null, opened: 0, xray: 0, xrayLeft: 6, tools: {} }));
 SERIES.forEach(s => { s.steps = Array.from({ length: s.n }, (_, i) => ({ id: `${s.key}-${i + 1}`, i, s, title: `${s.name} ${i + 1}`, src: `art/team/${s.key}-${i + 1}.webp`, views: 0 })); });
@@ -2203,13 +2212,11 @@ function hallSend(stage){ const end = stage === 'finished';
 function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
   if (window.OFFICE3D && OFFICE3D.enter) OFFICE3D.enter(); if (window.OFFICE3D && OFFICE3D.alarm) OFFICE3D.alarm(false);
   $('#appClock').textContent = ''; $('#officeClock').textContent = '';
-  setTimeout(() => { o.classList.add('glitching'); $('#app').classList.add('glitch'); }, 900);
+  setTimeout(() => { o.classList.add('glitching'); $('#app').classList.add('glitch'); warmPlanet(); }, 900);
   setTimeout(() => { dive([DROP ? 'issue 08 is lost' : 'going in', 'ARCHIVE memory', 'you are inside'], () => { if (window.OFFICE3D) OFFICE3D.stop(); SCREEN_ON = false; $('#screenLive').hidden = true; o.hidden = true;
-    /* the planet is built and its shaders compiled while she falls, so the landing does not stutter */
-    /* build once: enterPlanet below may already have built it by the time this runs */
-    if (window.PLANET && !HALL_MODE) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
+    /* the Archive was got ready while she fell (warmPlanet): nothing is built or compiled after she lands */
     /* the second game: inside the computer there is one long hall, not the Archive's planet */
-    if (HALL_MODE) enterHall(); else if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
+    if (HALL_MODE) enterHall(); else if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }, () => WARM !== 1); }, 1900); }
 
 /* ---------- the planet: the archive's dream of a future where the machines keep the pictures ---------- */
 /* Lumi is the machine. Whether their help is honest is decided once per game, and the player never gets told until dawn. */
@@ -2226,14 +2233,22 @@ window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['V'], 'view'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
-const INTRO_P = GRAB ? [['Lumi, you’re inside my memory. Bad news: the glitch ate {issue 08}. Every file is {gone}.'], ['Good news: I never forget a page. They all hang in here. And while I waited for you, I made AI versions of each one. I couldn’t help it.'], ['Here’s a map, top left. Press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Nobody remembers how the issue looked, so {it’s your magazine now}. Take a page with blue clips. Keep it as made, add AI, or personalise it. Take as many as you like, up to six.', () => { MINI.on = false; }]] : [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
+const INTRO_P = GRAB ? [['Lumi, you’re inside my memory. Bad news: the glitch ate {issue 08}. Every file is {gone}.'], ['Good news: I never forget a page. They all hang in here. And while I waited for you, I made AI versions of each one. I couldn’t help it.'], ['Here’s a map, top left. Press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Nobody remembers how the issue looked, so {it’s your magazine now}. Take a page with blue clips. Use it with no AI, with AI, or personalise it. Take as many as you like, up to six.', () => { MINI.on = false; }]] : [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
 const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
+/* which pictures hang in the Archive */
+function planetPages(){ PLANET.versions = Object.fromEntries(Object.entries(STAGE_LOCAL).map(([id, l]) => [id, l.slice(1)])); PLANET.originals = Object.fromEntries(Object.entries(STAGE_LOCAL).map(([id, l]) => [id, l[0]])); PLANET.extras = ["fashion-a", "chrome-a", "illustration-a", "gown-cape", "garment-0", "fashion-b", "chrome-b", "illustration-b", "gown-mermaid", "garment-1", "lilac-0", "fashion-c", "chrome-c", "illustration-c", "gown-slash", "garment-2", "hairstyle-4", "garment-3"].map(f => `art/${f}.jpg`); }
+/* The Archive is got ready while she falls into it, behind the tunnel: built, its pages hung, their pictures loaded and sent to the graphics card, its shaders compiled. When the tunnel opens nothing of that is left to do, so the landing runs smoothly.
+   WARM: 0 not started, 1 working, 2 ready */
+let WARM = 0;
+function warmPlanet(){ if (WARM || !window.PLANET || HALL_MODE) return; WARM = 1;
+  setTimeout(() => { try { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } planetPages(); PLANET.dropMode = DROP; } catch (e) { WARM = 2; return; }
+    const t0 = Date.now(), iv = setInterval(() => { if (PLANET.pending > 0 && Date.now() - t0 < 6000) return; clearInterval(iv); try { PLANET.warm(() => { WARM = 2; }); } catch (e) { WARM = 2; } }, 150); }, 60); }
 function enterPlanet(){
   if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; }
   if (!IN_PLANET) window.glitchTrack('entered the Archive'); IN_PLANET = true; HEADSET_AT = performance.now(); setInterval(() => { const c = $('#pClock'); if (c) c.textContent = 'MEMORY'; }, 4000); document.body.classList.add('planet'); $('#planet').hidden = false; $('#nbTab').hidden = false; $('#stick').hidden = !COARSE_T; $('#jumpBtn').hidden = !COARSE_T; if (COARSE_T) plainHint($('#planetHint'), 'stick to walk · drag to look'); else keyHint($('#planetHint'), PLANET_KEYS);
-  magHud(); /* the Archive's AI versions of each page hang around her too, as pages of their own */ PLANET.versions = Object.fromEntries(Object.entries(STAGE_LOCAL).map(([id, l]) => [id, l.slice(1)])); PLANET.originals = Object.fromEntries(Object.entries(STAGE_LOCAL).map(([id, l]) => [id, l[0]])); PLANET.extras = ["fashion-a", "chrome-a", "illustration-a", "gown-cape", "garment-0", "fashion-b", "chrome-b", "illustration-b", "gown-mermaid", "garment-1", "lilac-0", "fashion-c", "chrome-c", "illustration-c", "gown-slash", "garment-2", "hairstyle-4", "garment-3"].map(f => `art/${f}.jpg`); PLANET.dropMode = DROP; PLANET.onEvent = planetEvent; PLANET.start(); makeDust(); if (!MINI.run){ MINI.run = true; requestAnimationFrame(drawMini); }
+  magHud(); /* the Archive's AI versions of each page hang around her too, as pages of their own */ planetPages(); PLANET.dropMode = DROP; PLANET.onEvent = planetEvent; PLANET.start(); makeDust(); if (!MINI.run){ MINI.run = true; requestAnimationFrame(drawMini); }
   /* no compass question: she finds her own way, and calls the Archive (Q) when she wants the arrow */
   /* she can't walk off until the Archive has finished talking; the camera holds close on the two of them meanwhile */
   PLANET.locked = true; PLANET.focus(true);
@@ -2283,7 +2298,7 @@ function planetEvent(type, data){
   else if (type === 'shard'){ const w = WORKS.find(x => x.id === data.workId); if (!w) return; const f = w.frags.find(x => x.name === data.name); if (f) f.found = true; const left = PLANET.shardsLeft(w.id); if (!w.at) w.at = gameClock(); note(w, `found ${data.name}`); toast(`${w.title.split('·').pop().trim()} · ${data.name} · ${left ? left + ' left' : 'all found · step in'}`, 2800); }
   else if (type === 'act'){ if (data.kind === 'work'){ const w = WORKS.find(x => x.id === data.id);
       /* hanging art: she takes the picture off its wires first, then its versions come up */
-      if (DROP){ PLANET.paused = true; $('#actBtn').hidden = true; PLANET.lift(w.id); /* she turns to the page and it lights up on its wires: the player sees that before the choice opens. She does not take it down by hand; when she has chosen, it goes over to her magazine (PLANET.take) */ setTimeout(() => grabAt(w, data.ver || 0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 520); } else (GRAB ? grabAt : openFrame)(w); }
+      if (DROP){ PLANET.paused = true; $('#actBtn').hidden = true; PLANET.lift(w.id); /* she turns to the page and it lights up on its wires: the player sees that before the choice opens. She does not take it down by hand; when she has chosen, it goes over to her magazine (PLANET.take) */ setTimeout(() => grabAt(w, data.ver || 0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 650); } else (GRAB ? grabAt : openFrame)(w); }
     else if (STATE.restore) startRestore(); else openFrame(null); }
 }
 let PAPER_W = null;
@@ -2435,8 +2450,10 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }
 $('#revBtn').addEventListener('click', () => { if (WORKS.some(w => !w.rate3)) return; $('#revel').hidden = true; openReport(); });
-function dive(lines, done){ const d = $('#dive'), t = $('#diveText'), tu = $('#tunnel'); tu.replaceChildren(); for (let k = 0; k < 9; k++){ const ring = document.createElement('div'); ring.className = 'ring'; ring.style.animationDelay = `${-k * 0.29}s`; tu.appendChild(ring); }
-  d.hidden = false; let i = 0; t.textContent = lines[0]; const iv = setInterval(() => { i++; if (i < lines.length) t.textContent = lines[i]; else { clearInterval(iv); d.hidden = true; tu.replaceChildren(); done(); } }, 900); }
+function dive(lines, done, ready){ const d = $('#dive'), t = $('#diveText'), tu = $('#tunnel'); tu.replaceChildren(); for (let k = 0; k < 9; k++){ const ring = document.createElement('div'); ring.className = 'ring'; ring.style.animationDelay = `${-k * 0.29}s`; tu.appendChild(ring); }
+  d.hidden = false; let i = 0; t.textContent = lines[0]; const iv = setInterval(() => { i++; if (i < lines.length) t.textContent = lines[i]; else { clearInterval(iv); const end = () => { d.hidden = true; tu.replaceChildren(); done(); }; if (!ready || ready()) return end();
+      /* the place behind the tunnel is still being got ready: the fall goes on until it is (7 seconds more at most) */
+      const t0 = Date.now(), w = setInterval(() => { if (ready() || Date.now() - t0 > 7000){ clearInterval(w); end(); } }, 120); } }, 900); }
 /* dust in the dimension, made once */
 function makeDust(){ const du = $('#dust'); if (du.childElementCount) return; for (let k = 0; k < 44; k++){ const i = document.createElement('i'); i.style.left = `${Math.random() * 100}%`; i.style.top = `${40 + Math.random() * 60}%`; i.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`); i.style.setProperty('--t', `${7 + Math.random() * 8}s`); i.style.setProperty('--d', `${-Math.random() * 12}s`); i.style.opacity = 0; du.appendChild(i); } }
 
@@ -2450,7 +2467,7 @@ function drawWay(){ requestAnimationFrame(drawWay); const box = $('#wayMarks'); 
   if (!ms || !ms.length){ if (!box.hidden) box.hidden = true; return; } box.hidden = false;
   const W = innerWidth, H = innerHeight, mx = 56, top = 104, bot = 96;
   ms.forEach(m => { let e = box.querySelector(`[data-id="${m.id}"]`); if (!e){ const w = WORKS.find(x => x.id === m.id), pill = el('div'); e = el('div', 'wm'); e.dataset.id = m.id; pill.append(el('b', null, w ? w.title : 'Page'), el('span')); e.append(el('i'), pill); box.append(e); }
-    if (m.gone || m.near){ e.hidden = true; return; } e.hidden = false;
+    if (m.gone || m.near){ e.classList.add('off'); return; } e.classList.remove('off');
     let x = (m.x * 0.5 + 0.5) * W, y = (-m.y * 0.5 + 0.5) * H, rot = 180; const on = !m.back && x > mx && x < W - mx && y > top && y < H - bot;
     /* not on the screen: it sits on the edge, with its arrow showing which way to turn. A page behind her sits on the left or the right edge */
     if (!on){ let dx = x - W / 2, dy = y - H / 2; if (m.back){ dx = (dx > 0 ? -1 : 1) * W; dy = H * 0.12; } const k = Math.min((W / 2 - mx) / Math.abs(dx || 1), (dy < 0 ? H / 2 - top : H / 2 - bot) / Math.abs(dy || 1)); x = W / 2 + dx * k; y = H / 2 + dy * k; rot = Math.atan2(dy, dx) * 180 / Math.PI + 90; /* never over the map, top left */ if (x < 290 && y < 250 && W > 900) y = 250; }
@@ -3171,8 +3188,10 @@ function openOrder(){ const O = $('#order'); O.hidden = false; /* in the grab ga
   else if (cn && cn.steps.length){ const ol = el('ol', 'pwhat'); cn.steps.forEach(t => ol.append(el('li', null, t))); left.append(el('p', 'pwh', 'What AI did to it, in order:'), ol); }
   const sign = el('div', 'psign'), line = el('div', 'sigline'), lab = el('span', 'siglab', SP ? 'Your name on the issue' : 'Your name on the cover'); line.append(el('span', 'x', '×'));
   if (PRINT_ORD.done){ line.append(el('span', 'sig', PRINT_ORD.name)); const more = el('button', 'pmore', 'Customise more pictures in Glitch Print'); more.type = 'button'; more.addEventListener('click', openPrintApp);
-    sign.append(line, lab, el('p', 'pdone', SP ? 'Your issue is out, with your name on it.' : 'Printed with your name on it.'), el('p', 'pnote', SP ? (PRINT_ORD.paper ? 'It lives here, on screen, and you made a paper copy of it.' : 'It lives here, on screen. To hold it, make a paper copy: that opens the Glitch website, where a slider still lets you change the AI on each page you took.') : window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your cover and your choices are saved.')); if (!SP) sign.append(more);
-    else { /* paper is her own choice, after the issue is out on screen */ const pc = el('button', 'pgo', PRINT_ORD.paper ? 'Open my paper copy again' : 'Make a paper copy ▶'); pc.type = 'button'; /* the paper copy is made here, in the game, from her pages as she made them (the website's page would show them without her own changes) */ pc.addEventListener('click', () => openPaperCopy()); sign.append(pc, el('p', 'pnote', window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your issue and your choices are saved.')); } }
+    sign.append(line, lab, el('p', 'pdone', SP ? 'Your issue is out, with your name on it.' : 'Printed with your name on it.'), el('p', 'pnote', SP ? (PRINT_ORD.paper ? 'It lives here, on screen, and your order is with Glitch Magazine.' : 'It lives here, on screen. You can save it as a file, or order a copy: printed or by email.') : window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your cover and your choices are saved.')); if (!SP) sign.append(more);
+    else { /* paper is her own choice, after the issue is out on screen */ const pc = el('button', 'pgo', PRINT_ORD.paper ? 'Open my order again' : 'Order a copy ▶'); pc.type = 'button'; /* the paper copy is made here, in the game, from her pages as she made them (the website's page would show them without her own changes) */ pc.addEventListener('click', () => openPaperCopy());
+      /* and a digital copy, if she wants one: her issue as a PDF file, saved to her own device */
+      const dg = el('button', 'pgo', PRINT_ORD.digital ? 'Save the file again ▶' : 'Save it as a file (PDF) ▶'); dg.type = 'button'; dg.style.marginBottom = '10px'; dg.addEventListener('click', () => saveDigital(dg)); sign.append(dg, pc, el('p', 'pnote', window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your issue and your choices are saved.')); } }
   else { const nm = el('input', 'sig'), go = el('button', 'pgo', SP ? 'Sign my issue' : 'Sign and print my cover'), err = el('span', 'perr');
     nm.type = 'text'; nm.maxLength = 40; nm.placeholder = 'sign here'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.value = PRINT_ORD.name; nm.setAttribute('aria-label', 'Your signature: type your name'); go.type = 'button'; err.hidden = true;
     nm.addEventListener('input', () => { PRINT_ORD.name = nm.value.trim(); err.hidden = true; const e = $('#edBy'); if (e){ e.textContent = PRINT_ORD.name ? `${SP ? 'Issue' : 'Cover'} by ${PRINT_ORD.name}` : ''; e.hidden = !PRINT_ORD.name; } });
@@ -3556,7 +3575,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
       : tab === 'ai' ? `${where}${stage}Slide for less or more AI, or tap a version.`
       : tab === 'adjust' ? 'Change the light, the contrast and the colour of the page.'
       : brush === 'erase' ? (aiMode && (v > 0 || amasked) ? 'Rub over the picture: your lines and the AI go away there.' : 'Rub over your lines to take them away.')
-      : brush === 'aibrush' ? (v >= N && !masked ? 'The page has the most AI already. Rub some off with the eraser, or choose less AI in the AI tool.' : 'Paint over a part of the page: the Archive puts its AI there.')
+      : brush === 'aibrush' ? (v >= N && !masked ? 'The page is on its last AI version already. Rub some off with the eraser, or choose less AI in the AI tool.' : 'Paint over a part of the page: the Archive puts its AI there.')
       : !strokes.length ? 'Draw on the page: the Archive turns your line to liquid.'
       : open ? (pct < 3 ? 'Only your hand, nothing added.' : pct <= 40 ? 'Your line, turned to liquid.' : 'The Archive is adding lines of its own.') : 'Keep drawing, or try another look.'; };
   /* the picture coming up is in "next". After a new line the liquid grows along it; after another change the new picture wipes down behind a line of light */
@@ -3601,16 +3620,16 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
     /* nothing she wrote is known: nothing changes, and she is told so (and what it can do) */
     if (!q.ops.length){ fmsg = q.cant ? 'I can’t add things or take them away. I can change a colour, or make it darker, lighter, blurry, chrome, neon, more AI or no AI.' : `I can’t make “${text.length > 26 ? text.slice(0, 24) + '…' : text}”. Try a colour, darker, lighter, blur, chrome, neon, more AI or no AI.`; (w.askMiss || (w.askMiss = [])).push(text); window.glitchTrack(`${w.title}: AI fill "${text}" > not understood`); return sync(); }
     const lack = q.ops.find(o => FX_SHOP.some(x => x.id === o.fx) && !SHOP.has(o.fx)); if (lack){ need = { fx: lack.fx, text }; fmsg = `For that I need the ${fxName(lack.fx)} filter. It is in the filter shop.`; return sync(); }
-    const ts = aiTo(); let ops = q.ops; if (!ts.length && ops.some(o => o.fx === 'ai')){ if (ops.length === 1){ fmsg = N < 1 ? 'This page has no AI versions. Try a colour, darker, blur, chrome or neon.' : 'The page has the most AI already. Ask for no AI, a colour or a filter.'; return sync(); } ops = ops.filter(o => o.fx !== 'ai'); }
+    const ts = aiTo(); let ops = q.ops; if (!ts.length && ops.some(o => o.fx === 'ai')){ if (ops.length === 1){ fmsg = N < 1 ? 'This page has no AI versions. Try a colour, darker, blur, chrome or neon.' : 'The page is on its last AI version already. Ask for no AI, a colour or a filter.'; return sync(); } ops = ops.filter(o => o.fx !== 'ai'); }
     /* with no box drawn she means the whole page. One sentence can make more than one change; they share a mark (g), so Take it off takes all of them. A new colour goes on the thing in her box, not on all of the box (wand) */
-    const whole = !sel; if (whole) sel = { x: 0, y: 0, w: 1, h: 1 }; const gid = Date.now(), fs = ops.map(o => ({ x: sel.x, y: sel.y, w: sel.w, h: sel.h, fx: o.fx, col: o.col || null, colName: o.colName || '', to: o.fx === 'ai' ? ts[0] : 0, v: q.weak && o.fx !== 'ai' && o.fx !== 'noai' ? 1 : 0, wand: o.fx === 'paint' && !whole, g: gid, q: text }));
+    const whole = !sel; if (whole) sel = { x: 0, y: 0, w: 1, h: 1 }; const gid = Date.now(), fs = ops.map(o => ({ x: sel.x, y: sel.y, w: sel.w, h: sel.h, fx: o.fx, col: o.col || null, colName: o.colName || '', to: o.fx === 'ai' ? ts[0] : 0, v: q.weak && o.fx !== 'ai' && o.fx !== 'noai' ? 1 : 0, wand: false, g: gid, q: text }));
     const done = () => { genT = 0; selEl.classList.remove('busy'); snap(); fills.push(...fs); while (fills.length > 24) fills.shift(); lastFill = fs[fs.length - 1]; const what = fs.map(said).join(' and ');
-      fmsg = fs.some(f => f.wand) ? `Done: ${what}, on the main colour in your box. “Try another” does the whole box.` : `Done: ${what}, ${whole ? 'on the whole page' : 'in your box'}.`; window.glitchTrack(`${w.title}: AI fill "${text}" > ${what}`); rebase(); render('wipe'); };
+      fmsg = fs.some(f => f.fx === 'paint') && !whole ? `Done: ${what}, on all of your box. “Try another” colours only the main thing in it.` : `Done: ${what}, ${whole ? 'on the whole page' : 'in your box'}.`; window.glitchTrack(`${w.title}: AI fill "${text}" > ${what}`); rebase(); render('wipe'); };
     selShow(); if (still) return done(); selEl.classList.add('busy'); fmsg = 'The Archive is making it…'; sync(); genT = setTimeout(done, 750); };
   $('#apGen').onclick = gen; askI.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); gen(); } }; askI.onkeyup = askI.onkeypress = e => e.stopPropagation(); askI.value = '';
   /* another try of the last one: a version with AI moves to another version; a new colour goes from the thing in her box to the whole box, then to the thing again but lighter; anything else comes lighter */
-  $('#apVary').onclick = () => { const f = lastFill; if (!ready || !f || !fills.includes(f)) return; snap(); const k = fills.indexOf(f), n = { ...f }; let way = 0; if (f.fx === 'ai'){ const ts = aiTo(); if (ts.length) n.to = ts[(ts.indexOf(f.to) + 1) % ts.length]; } else if (f.fx === 'paint'){ way = ((f.wand ? (f.v ? 2 : 0) : 1) + 1) % 3; n.wand = way !== 1; n.v = way === 2 ? 1 : 0; } else n.v = ((f.v || 0) + 1) % 3; fills[k] = lastFill = n;
-    fmsg = f.fx === 'ai' ? `Another try: ${said(n)}.` : f.fx === 'noai' ? 'That one has only one way: the page as it was made.' : f.fx === 'paint' ? `Another try: ${said(n)}, ${['only on the main colour in your box', 'on the whole box', 'only on the main colour, lighter'][way]}.` : `Another try: ${said(n)}, ${['full', 'lighter', 'lightest'][n.v]}.`; rebase(); render('wipe'); };
+  $('#apVary').onclick = () => { const f = lastFill; if (!ready || !f || !fills.includes(f)) return; snap(); const k = fills.indexOf(f), n = { ...f }; let way = 0; if (f.fx === 'ai'){ const ts = aiTo(); if (ts.length) n.to = ts[(ts.indexOf(f.to) + 1) % ts.length]; } else if (f.fx === 'paint'){ way = ((f.wand ? 1 : f.v ? 2 : 0) + 1) % 3; n.wand = way === 1; n.v = way === 2 ? 1 : 0; } else n.v = ((f.v || 0) + 1) % 3; fills[k] = lastFill = n;
+    fmsg = f.fx === 'ai' ? `Another try: ${said(n)}.` : f.fx === 'noai' ? 'That one has only one way: the page as it was made.' : f.fx === 'paint' ? `Another try: ${said(n)}, ${['on all of your box', 'only on the main thing in your box', 'on all of your box, lighter'][way]}.` : `Another try: ${said(n)}, ${['full', 'lighter', 'lightest'][n.v]}.`; rebase(); render('wipe'); };
   $('#apFillOff').onclick = () => { const f = lastFill; if (!ready || !fills.includes(f)) return; snap(); for (let k = fills.length - 1; k >= 0; k--) if (fills[k] === f || (f.g && fills[k].g === f.g)) fills.splice(k, 1); lastFill = null; fmsg = 'Taken off.'; rebase(); render('wipe'); };
   $('#apShopBtn').onclick = () => { if (need){ const n = need; need = null; SHOP.add(n.fx); window.glitchTrack(`filter shop: added ${fxName(n.fx)} from AI fill`); sugs(); askI.value = n.text; return gen(); } shopOpen(); };
   /* THE FILTER SHOP: more filters, each shown on her own page. Add puts a filter in her set; then it can go on the whole page, and AI fill knows its name */
@@ -3721,7 +3740,7 @@ function pickAi(w, o){ const P = $('#aiPick'), no = $('#apNo'), yes = $('#apYes'
   P.onkeydown = e => { e.stopPropagation(); if (drawing()){ if (e.key === 'Escape') $('#apBack').click(); return; } if (e.key === 'ArrowLeft'){ e.preventDefault(); no.focus(); } else if (e.key === 'ArrowRight'){ e.preventDefault(); yes.focus(); } else if (e.key === 'Escape') $('#apLeave').click(); };
   /* direct (Edit, at the end of the game): no first question, the page opens on the slider, on the version it has in her magazine, with her own changes on it; Back and the button bottom left go back to her issue */
   $('#apLeave').textContent = o.direct ? '◀ Back to my issue' : 'Leave it hanging';
-  P.hidden = false; P.focus(); if (o.direct) edit('ai'); }
+  /* over the Archive it fades in, so the walk does not cut to it */ P.classList.toggle('soft', !!o.soft); P.hidden = false; P.focus(); if (o.direct) edit('ai'); }
 function judgeWall(w, o){ /* o.stages: only these stages are shown (the six with AI, once she has said "with AI") */ const order = o.stages ? w.wallOrder.filter(i => o.stages.includes(i)) : w.wallOrder, N = order.length, t0 = Date.now(), J = []; let k = 0, tk = Date.now(), busy = false;
   const A = $('#aiWall'), img = $('#awImg'), nx = $('#awNext'), mark = $('#awMark'); $('#awL').replaceChildren(); $('#awR').replaceChildren();
   order.forEach(i => { const im = new Image(); im.src = stageSrc(w, i); });
@@ -3784,7 +3803,7 @@ function flyToMag(w, k){ const land = () => { magHud(); const s = $(`#magBtn .ms
     { transform: `translate(${dx}px,${dy}px) scale(${r.height / H}) rotate(0deg)`, opacity: 1 }], { duration: 1700, easing: 'cubic-bezier(.5,0,.2,1)' });
   a.onfinish = a.oncancel = () => { p.remove(); land(); }; }
 function grabAt(w, ver){ if (!w) return; if (!w.tracked){ w.tracked = true; window.glitchTrack(`opened ${w.title}`); } PLANET.paused = true; $('#actBtn').hidden = true; w.entered = true;
-  (DROP ? pickAi : openWall)(w, { ver: ver || 0, blind: true, judge: true, start: w.grab ? w.grab.stage : null, head: 'Grab one', go: w.grab ? 'Grab this one instead ▶' : 'Grab this one ▶',
+  (DROP ? pickAi : openWall)(w, { ver: ver || 0, soft: true, blind: true, judge: true, start: w.grab ? w.grab.stage : null, head: 'Grab one', go: w.grab ? 'Grab this one instead ▶' : 'Grab this one ▶',
     onNone: () => { PLANET.paused = false; if (DROP) PLANET.putBack(w.id); toast(w.grab ? 'You liked none this time. Your page stays as it was.' : DROP ? 'You liked none of them. You hung it back.' : 'You liked none of them. Nothing goes in your magazine from this one.', 3200); },
     onUse: (n, m) => { w.grab = { stage: n, tries: (w.grab ? w.grab.tries : 0) + m.tries, seconds: (w.grab ? w.grab.seconds : 0) + m.seconds }; w.page = n; if (!MAG.includes(w.id)) MAG.push(w.id); PLANET.paused = false; /* in the Archive she lays the sheet on the magazine in her hand; when it lies there the magazine gets thicker and its place in My magazine fills */
       if (DROP){ const k0 = MAG.indexOf(w.id); magHud({ wait: k0 }); toast(k0 ? `Moving it into your magazine · page ${k0 + 1}` : 'Moving it into your magazine · your cover', 1500); PLANET.take(w.id, n, localThumb(w), () => { magHud(); const s = $(`#magBtn .ms[data-k="${k0}"]`); if (s){ s.classList.add('new'); setTimeout(() => s.classList.remove('new'), 900); } }); } else magHud();
@@ -3799,6 +3818,8 @@ function pageNow(w){ const n = w.page == null ? (STAGE0[w.id] || 0) : w.page, in
   const cu = !!(w.custom && n === (w.custom.page || 0)); /* her own drawn page stands in the place of the page with no AI */
   return { w, n, custom: cu, style: cu ? w.custom.style : '', src: cu ? w.custom.src : stageSrc(w, n), maker: stageMaker(w, n), title: PRINT_TITLE[w.id] || w.title, max: STAGE_FILES.length - 1, names, ai: w.maker === 'ai', count: info ? info.adds.slice(0, n).reduce((a, x) => a + x.length, 0) : 0 }; }
 const pageLine = p => { if (!p.custom) return pageLine0(p); const c = p.w.custom, did = []; if (c.erased) did.push(`you rubbed AI off about ${c.erased}% of the page`); if (c.strokes) did.push(`you drew on it, and the Archive turned your lines into a filter (${c.style})`); if (c.aiBrush) did.push(`you painted AI onto about ${c.aiBrush}% of it`); if (c.filter) did.push(`you put the ${c.filter.toLowerCase()} filter over the whole page`); if (c.adjust) did.push('you changed its light and colour'); if (c.fills) did.push(`you asked the Archive to change ${c.fills === 1 ? 'one part' : `${c.fills} parts`} of it`); return did.length ? `${pageLine0(p)}. Then ${did.join(', and ')}` : pageLine0(p); };
+/* the short label under a page of the print order and of the PDF: who made it, AI or not, and whether she changed it herself */
+const pageShort = p => [p.ai ? `Made by AI, directed by ${p.names}` : `By ${p.names}`, p.ai ? (p.n ? 'more AI added' : '') : (p.n ? 'AI added' : 'no AI'), p.custom ? 'personalised by you' : ''].filter(Boolean).join(' · ');
 const pageLine0 = p => p.ai ? (p.n ? `made by AI, directed by ${p.names}, with more AI added on top` : `made by AI, directed by ${p.names}, as the machine first made it`) : (p.n ? `the work of ${p.names}, with AI added on top` : `the work of ${p.names}, as they made it, with no AI on it`);
 function renderPages(){ const S = $('#magSpread'); S.replaceChildren(); S.classList.remove('solo'); S.classList.add('pages');
   MAG.forEach((id, k) => { const w = WORKS.find(x => x.id === id), p = pageNow(w), cell = el('div', 'mcell'), C = el('div', 'mpage ' + (k ? 'mplain' : 'mcover')), im = el('img', 'cv'); im.alt = p.title; im.draggable = false; im.onerror = () => { im.onerror = null; im.src = w.src; }; im.src = p.src;
@@ -3865,23 +3886,77 @@ $('#magBtn').addEventListener('click', () => { if (!MAG.length || $('#magPeek'))
 /* the paper copy. Her issue is out on screen once she signs; printing is her own choice after that.
    The sheets are built from her pages: the cover, one full page for each other picture with a line saying what it really is, and a last sheet that lists it all.
    Print sends exactly these sheets to the printer (the print styles hide everything else); the game only records that she pressed Print */
-function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S = $('#pcSheets'), ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))); S.replaceChildren();
+/* ---------- a digital copy: her issue as a PDF file, made here in the browser from her pages as she made them, and saved to her own device. Nothing is sent anywhere.
+   One page of the file for each page of her magazine (the cover with the masthead and her name, the others with who made the picture and what was done to it), then a page that says what is in the issue ---------- */
+/* a PDF file with one picture filling each A4 page (the pictures are JPEG files, put in as they are) */
+function pdfOf(jpgs, W, H){ const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }, obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  const PW = 595.28, PH = 841.89, n = jpgs.length; put('%PDF-1.4\n');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Count ${n} /Kids [${jpgs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
+  jpgs.forEach((jp, i) => { const a = 3 + i * 3, c = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(a, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>`));
+    obj(a + 1, () => put(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
+    obj(a + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jp.length} >>\nstream\n`); put(jp); put('\nendstream'); }); });
+  const total = 3 + n * 3, xref = len; put(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let k = 1; k < total; k++) put(`${String(offs[k]).padStart(10, '0')} 00000 n \n`);
+  put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`); return new Blob(parts, { type: 'application/pdf' }); }
+/* her issue as one PDF file. kind: 'digital' for the file she saves herself, 'print' for the copy that goes with her print order */
+async function issuePdf(kind){
+  { const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), F = getComputedStyle(document.documentElement).getPropertyValue('--display').trim() || 'Arial, sans-serif', W = 1240, H = 1754, name = (PRINT_ORD.name || '').trim(), by = name ? `Issue by ${name}` : 'Your issue';
+    const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    /* a picture cropped to fill a box, keeping the top of it */
+    const fill = (im, x, y, w, h) => { if (!im) return; const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * 0.12, sw, sh, x, y, w, h); };
+    const wrap = (t, x, y, mw, lh, max) => { let line = '', n = 0; for (const wd of String(t).split(/\s+/)){ const more = line ? `${line} ${wd}` : wd; if (line && g.measureText(more).width > mw){ g.fillText(line, x, y + n * lh); n++; line = wd; if (n >= max) return; } else line = more; } if (line) g.fillText(line, x, y + n * lh); };
+    const snap = () => new Promise((r, no) => cv.toBlob(b => b ? b.arrayBuffer().then(a => r(new Uint8Array(a))) : no(new Error('no picture')), 'image/jpeg', 0.86)), said = p => `${pageLine(p).replace(/^./, c => c.toUpperCase())}.`, jpgs = [];
+    try { await document.fonts.ready; } catch (e) {}
+    for (let k = 0; k < ps.length; k++){ const p = ps[k], im = await load(localThumb(p.w)) || await load(p.w.src);
+      g.fillStyle = '#0b0b0e'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+      if (!k){ fill(im, 0, 0, W, H); let gr = g.createLinearGradient(0, H * 0.5, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); g.fillStyle = gr; g.fillRect(0, H * 0.5, W, H * 0.5); gr = g.createLinearGradient(0, 0, 0, 420); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, 420);
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `900 240px ${F}`; g.fillText('GLITCH', W / 2, 290); g.font = `600 30px ${F}`; g.fillText('ISSUE 08  ·  THE FUTURE ISSUE', W / 2, 352);
+        g.textAlign = 'left'; g.font = `900 92px ${F}`; g.fillText('THE NEW COUTURE', 80, H - 190); g.font = `600 38px ${F}`; g.fillText(by, 80, H - 120); }
+      else { const ch = 140; fill(im, 0, 0, W, H - ch); g.fillStyle = '#f3f1ea'; g.fillRect(0, H - ch, W, ch); g.fillStyle = '#17171b'; g.textAlign = 'left'; g.font = `800 30px ${F}`; g.fillText(p.title, 80, H - ch + 56); g.font = `500 21px ${F}`; g.fillStyle = '#4a4a50'; wrap(pageShort(p), 80, H - ch + 92, W - 300, 28, 2); g.fillStyle = '#17171b'; g.textAlign = 'right'; g.font = `800 32px ${F}`; g.fillText(`0${k + 1}`, W - 80, H - 52); }
+      jpgs.push(await snap()); }
+    return { blob: pdfOf(jpgs, W, H), pages: jpgs.length, file: `glitch-issue-08${name ? `-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : ''}.pdf` }; } }
+async function saveDigital(btn){ if (!MAG.length || btn.disabled) return; btn.disabled = true; btn.textContent = 'Making your file…';
+  try { const pdf = await issuePdf('digital'), url = URL.createObjectURL(pdf.blob), a = document.createElement('a'); a.href = url; a.download = pdf.file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    const first = !PRINT_ORD.digital; PRINT_ORD.digital = true; window.glitchTrack('digital copy: saved'); if (first && LAST_SUM) sendResults(LAST_SUM, 'digital copy saved'); btn.textContent = 'Saved. Save it again ▶'; }
+  catch (e) { btn.textContent = 'That did not work. Try again ▶'; }
+  btn.disabled = false; }
+function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S = $('#pcSheets'), ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), shs = []; S.replaceChildren();
   const pic = p => { const im = el('img'); im.alt = p.title; im.draggable = false; im.onerror = () => { im.onerror = null; im.src = p.w.src; }; im.src = p.src; return im; };
   ps.forEach((p, k) => { const sh = el('div', 'pcp'); sh.append(pic(p));
     if (!k){ const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', null, `Issue by ${PRINT_ORD.name}`)); sh.append(el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); }
-    else { const c = el('div', 'cap'), t = el('span'); t.append(el('b', null, p.title), document.createTextNode(` · ${pageLine(p)}`)); c.append(t, el('i', null, `0${k + 1}`)); sh.append(c); }
-    S.append(sh); });
-  const col = el('div', 'pcp pcol'), rows = el('div', 'rows'), foot = el('div', 'foot');
-  ps.forEach((p, k) => { const r = el('div', 'row'), d = el('div'); d.append(el('b', null, `${k ? `Page ${k + 1}` : 'Cover'} · ${p.title}`), el('span', null, `${pageLine(p).replace(/^./, c => c.toUpperCase())}.`)); r.append(pic(p), d); rows.append(r); });
-  foot.append(el('b', null, `Issue by ${PRINT_ORD.name}`), document.createTextNode('Glitch, issue 08 · the future issue. This issue was made on screen, inside the Archive. This is a paper copy of it.'));
-  const pin = el('div', 'pcin'); pin.append(el('h2', null, 'What is in this issue'), rows, foot); col.append(pin); S.append(col);
-  $('#pcCount').textContent = `${ps.length + 1} sheets · A4`; document.body.classList.add('papercopy'); P.hidden = false; P.scrollTop = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); }
+    else { const c = el('div', 'cap'), t = el('span'); t.append(el('b', null, p.title), document.createTextNode(` · ${pageShort(p)}`)); c.append(t, el('i', null, `0${k + 1}`)); sh.append(c); }
+    shs.push(sh); });
+  /* on screen the pages lie as a magazine: the cover on its own, then two pages side by side with the fold between them. On paper each page is still one A4 sheet */
+  for (let k = 0; k < shs.length; k += k ? 2 : 1){ const gp = shs.slice(k, k ? k + 2 : 1), sp = el('div', gp.length < 2 ? 'pcs one' : 'pcs'); sp.dataset.l = !k ? 'Cover' : gp.length < 2 ? `Page ${k + 1}` : `Pages ${k + 1} and ${k + 2}`; sp.append(...gp); S.append(sp); }
+  paperSlip(shs.length);
+  $('#pcCount').textContent = `${shs.length} pages · A4`; document.body.classList.add('papercopy'); P.hidden = false; P.scrollTop = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); }
+/* the order slip under the magazine. She can order her issue two ways: a printed copy, or a digital copy by email. Each one is an order for the magazine (Glitch) to fill by hand.
+   PRINT_ORD.want.print / .email: '' not ordered, 'sending', 'sent', 'failed', 'off' (a test run, or a sheet script that takes no files: the order is then the row in the sheet only) */
+const ORDER_WAYS = { print: ['Printed copy', 'printed copy', 'Ordered: a printed copy.'], email: ['By email', 'digital copy by email', 'Ordered: a digital copy, to the email you gave at the start.'] };
+function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, 'Choose how you want it: a printed copy, or a digital copy by email.'));
+  Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $(k === 'print' ? '#pcPrint' : '#pcMail');
+    if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? `${w[0]}: that did not go through. Press the button again.` : `${w[2]}${window.GLITCH_TEST ? ' (Test run: nothing was sent.)' : ''}`));
+    btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[0]} ✓`; });
+  $('#pcSlip').replaceChildren(box); }
+/* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
+   Only when that script says it takes print orders (its answer to a plain GET says "Print orders: on"): an older script would try to put the file in a cell of the sheet. Nothing is sent in a test run.
+   The answer: 'sent', 'failed', or 'off' (a test run, no consent, or a script that takes no files: then the order is the row in the sheet only) */
+async function sendOrderPdf(want){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST || !PLAYER.consent) return 'off';
+  try { const say = await (await fetch(url)).text(); if (!/print orders: on/i.test(say)) return 'off'; } catch (e) { return 'off'; }
+  const pdf = await issuePdf('print'), b64 = await new Promise((r, no) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(pdf.blob); });
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'print', at: new Date().toISOString(), id: window.GLITCH_SESSION, name: PRINT_ORD.name, email: PLAYER.email, pages: pdf.pages, wants: want, file: `${want === 'email' ? 'email' : 'print'}-${pdf.file}`, pdf: b64 }) });
+  return /^ok/.test(await res.text()) ? 'sent' : 'failed'; }
 function closePaperCopy(){ $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
 $('#pcBack').addEventListener('click', closePaperCopy);
 $('#printCopy').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closePaperCopy(); });
-$('#pcPrint').addEventListener('click', () => { const first = !PRINT_ORD.paper; PRINT_ORD.paper = true; window.glitchTrack('paper copy: print'); if (first && LAST_SUM) sendResults(LAST_SUM, 'paper copy printed');
-  /* wait until every picture is really there, so no sheet comes out empty */
-  Promise.all([...document.querySelectorAll('#pcSheets img')].map(im => im.decode ? im.decode().catch(() => {}) : null)).then(() => window.print()); });
+/* Printed copy / By email: the order goes to the magazine. It is one more row in the study's sheet (stage 'order: printed copy' or 'order: digital copy by email'), then her pages as one file, whose name starts with print- or email-. Each way is sent once */
+async function orderWay(k){ const wt = PRINT_ORD.want = PRINT_ORD.want || {}, w = ORDER_WAYS[k], n = document.querySelectorAll('#pcSheets .pcp').length; if (wt[k] === 'sending' || wt[k] === 'sent' || wt[k] === 'off') return;
+  if (!wt[k]){ PRINT_ORD.paper = true; PRINT_ORD.wants = [PRINT_ORD.wants, w[1]].filter(Boolean).join(' + '); window.glitchTrack(`order: ${w[1]}`); if (LAST_SUM) sendResults(LAST_SUM, `order: ${w[1]}`); }
+  wt[k] = 'sending'; paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); try { wt[k] = await sendOrderPdf(k); } catch (e) { wt[k] = 'failed'; } window.glitchTrack(`order: ${w[1]}, pages ${wt[k]}`);
+  paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+$('#pcPrint').addEventListener('click', () => orderWay('print')); $('#pcMail').addEventListener('click', () => orderWay('email'));
 /* what the slip under her issue says in grab mode: one sentence, then each page in order */
 function slipPages(){ const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), n = ps.length, withAi = ps.filter(p => p.n > 0 || p.ai).length, changed = ps.filter(p => p.w.grab && p.w.grab.stage !== p.n).length, out = WORKS.filter(w => w.grab && !MAG.includes(w.id)).length;
   const s = [`My issue has ${n} page${n === 1 ? '' : 's'}. ${withAi === 0 ? 'None of them carries AI.' : withAi === n ? (n === 1 ? 'It carries AI.' : 'All of them carry AI.') : `${withAi} of them carr${withAi === 1 ? 'ies' : 'y'} AI.`}`];
@@ -3922,7 +3997,7 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
 function sendResults(sum, stage){ stage = stage || 'finished'; const end = stage === 'finished';
   if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   if (end) window.glitchTrack('finish');
-  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: HALL_MODE ? 'hall' : 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, secondsHall: HT.t0 && HT.t1 ? Math.round((HT.t1 - HT.t0) / 1000) : '', secondsCredits: HT.t2 && HT.t3 ? Math.round((HT.t3 - HT.t2) / 1000) : '', ink: INK.v, ...sum, orderedPrint: PRINT_ORD.done, paperCopy: !!PRINT_ORD.paper, editorName: PRINT_ORD.done ? PRINT_ORD.name : '', issueSays: PRINT_ORD.says, openedPrint: !!PRINT_ORD.custom, printSeconds: PRINT_ORD.customSec || '', lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
+  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: HALL_MODE ? 'hall' : 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, secondsHall: HT.t0 && HT.t1 ? Math.round((HT.t1 - HT.t0) / 1000) : '', secondsCredits: HT.t2 && HT.t3 ? Math.round((HT.t3 - HT.t2) / 1000) : '', ink: INK.v, ...sum, orderedPrint: PRINT_ORD.done, paperCopy: !!PRINT_ORD.paper, orderWants: PRINT_ORD.wants || '', editorName: PRINT_ORD.done ? PRINT_ORD.name : '', issueSays: PRINT_ORD.says, openedPrint: !!PRINT_ORD.custom, printSeconds: PRINT_ORD.customSec || '', lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
     works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, placedBlind: w.before ? SLIP_TXT[w.before] : '', placedKnowing: w.after ? SLIP_TXT[w.after] : '', moved: w.before && w.after ? w.before !== w.after : '', timesPlaced: (w.beforeMoves || 0) + (w.afterMoves || 0), lookedInBin: !!w.binSeen, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
