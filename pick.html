@@ -244,7 +244,15 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 /* grabbing: the "My magazine" button in the Archive, and her issue as a row of pages with what each one really is under it */
 body.grab #repBtn,body.grab #nbTab{display:none!important}
 #magBtn{font:700 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--fg);background:rgba(12,11,22,.78);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}
-#magBtn:disabled{cursor:default}#magBtn{display:inline-flex;align-items:center;gap:10px}#planetHud #magBtn b{font-weight:700;color:inherit}#magBtn i{font-style:normal;opacity:.8}
+#magBtn:disabled{cursor:default}
+/* every page is in: the next step is one big button in the middle of the screen, and the small bar top left says the same */
+#magDone{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);z-index:7;display:grid;justify-items:center;gap:5px;padding:16px 34px 18px;border:0;border-radius:10px;cursor:pointer;font-family:var(--display);color:#07070c;background:linear-gradient(180deg,#fff,#cfd5df 45%,#8c94a3 52%,#e9edf3);box-shadow:0 0 0 3px #8ff0ff,0 0 46px rgba(143,240,255,.6),0 18px 40px rgba(0,0,0,.6);animation:magDone 1.4s ease-in-out infinite}
+#magDone[hidden]{display:none}
+#magDone span{font:700 11.5px var(--display);letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+#magDone b{font:900 20px var(--display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+@keyframes magDone{50%{box-shadow:0 0 0 9px rgba(143,240,255,.35),0 0 70px rgba(143,240,255,.8),0 18px 40px rgba(0,0,0,.6);transform:translateX(-50%) scale(1.03)}}
+@media(max-width:560px){#magDone{padding:13px 22px 15px;bottom:30%}#magDone b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#magDone{animation:none}}#magBtn{display:inline-flex;align-items:center;gap:10px}#planetHud #magBtn b{font-weight:700;color:inherit}#magBtn i{font-style:normal;opacity:.8}
 /* the slots of her magazine (in the My magazine button and on the choice screen), and the sheet that flies into one */
 .mslots{display:inline-flex;gap:4px;align-items:center}
 .ms{position:relative;width:24px;height:32px;display:grid;place-items:center;border:1px dashed currentColor;border-radius:2px;font-size:11px;font-weight:700;letter-spacing:0;overflow:hidden;opacity:.75}
@@ -1154,6 +1162,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div id="planetHud"><span><b id="pPlace">Archive memory</b></span><span hidden><b id="pClock">MEMORY</b><b id="pCases">0 / 3</b><b id="pInk">12</b><b id="pKeys">0</b></span><button id="repBtn" type="button">Notebook · R</button><button id="magBtn" type="button" hidden disabled>My magazine · empty</button></div>
   <canvas id="minimap" width="440" height="300" aria-label="Map of the Archive"></canvas>
   <div id="wayMarks" aria-hidden="true" hidden></div>
+  <!-- when every page is in her magazine: one big button, so she knows what comes next -->
+  <button id="magDone" type="button" hidden><span>All 6 pages are in</span><b>Open my magazine ▶</b></button>
   <button id="callTab" type="button" title="Ask the Archive for help (Q)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2.5" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Help · Q</span></button>
   <div id="callRing" hidden></div>
   <div id="compass" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="compassArrow" d="M12 3 L17 16 L12 13 L7 16 Z" fill="currentColor"/></svg><span id="compassText"></span></div>
@@ -1268,7 +1278,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 </div>
 <!-- the paper copy: her issue as A4 sheets, shown before it goes to the printer -->
 <div id="printCopy" hidden>
-  <div class="pcbar"><b>Order your issue</b><span id="pcCount"></span><button class="btn ghost" id="pcBack" type="button">Back</button><button class="btn" id="pcPrint" type="button">Printed copy ▶</button><button class="btn" id="pcMail" type="button">By email ▶</button></div>
+  <div class="pcbar"><b>Order your issue</b><span id="pcCount"></span><button class="btn ghost" id="pcBack" type="button">Back</button><button class="btn" id="pcPrint" type="button">Send order ▶</button></div>
   <div id="pcSheets"></div>
   <div id="pcSlip"></div>
 </div>
@@ -3188,7 +3198,7 @@ function openOrder(){ const O = $('#order'); O.hidden = false; /* in the grab ga
   else if (cn && cn.steps.length){ const ol = el('ol', 'pwhat'); cn.steps.forEach(t => ol.append(el('li', null, t))); left.append(el('p', 'pwh', 'What AI did to it, in order:'), ol); }
   const sign = el('div', 'psign'), line = el('div', 'sigline'), lab = el('span', 'siglab', SP ? 'Your name on the issue' : 'Your name on the cover'); line.append(el('span', 'x', '×'));
   if (PRINT_ORD.done){ line.append(el('span', 'sig', PRINT_ORD.name)); const more = el('button', 'pmore', 'Customise more pictures in Glitch Print'); more.type = 'button'; more.addEventListener('click', openPrintApp);
-    sign.append(line, lab, el('p', 'pdone', SP ? 'Your issue is out, with your name on it.' : 'Printed with your name on it.'), el('p', 'pnote', SP ? (PRINT_ORD.paper ? 'It lives here, on screen, and your order is with Glitch Magazine.' : 'It lives here, on screen. You can save it as a file, or order a copy: printed or by email.') : window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your cover and your choices are saved.')); if (!SP) sign.append(more);
+    sign.append(line, lab, el('p', 'pdone', SP ? 'Your issue is out, with your name on it.' : 'Printed with your name on it.'), el('p', 'pnote', SP ? (PRINT_ORD.paper ? 'It lives here, on screen, and your order is with Glitch Magazine.' : 'It lives here, on screen. You can save it as a file, or order a printed copy.') : window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your cover and your choices are saved.')); if (!SP) sign.append(more);
     else { /* paper is her own choice, after the issue is out on screen */ const pc = el('button', 'pgo', PRINT_ORD.paper ? 'Open my order again' : 'Order a copy ▶'); pc.type = 'button'; /* the paper copy is made here, in the game, from her pages as she made them (the website's page would show them without her own changes) */ pc.addEventListener('click', () => openPaperCopy());
       /* and a digital copy, if she wants one: her issue as a PDF file, saved to her own device */
       const dg = el('button', 'pgo', PRINT_ORD.digital ? 'Save the file again ▶' : 'Save it as a file (PDF) ▶'); dg.type = 'button'; dg.style.marginBottom = '10px'; dg.addEventListener('click', () => saveDigital(dg)); sign.append(dg, pc, el('p', 'pnote', window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your issue and your choices are saved.')); } }
@@ -3791,7 +3801,8 @@ function magPeek(o = {}){ const old = $('#magPeek'); if (old) old.remove(); cons
   P.append(el('h2', null, 'Your magazine so far'), el('p', null, n ? `${n} of ${WORKS.length} pages. ${n < WORKS.length ? 'The first one is your cover.' : 'All pages are in.'}` : 'No pages yet. The first one you take is your cover.'), row, acts);
   P.onclick = e => { if (e.target === P) close(); }; P.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') close(); }; document.body.append(P); x.focus(); }
 function magHud(o = {}){ const b = $('#magBtn'); if (!b) return; b.hidden = !GRAB; const n = MAG.length - (o.wait != null && o.wait < MAG.length ? 1 : 0);
-  b.replaceChildren(el('b', null, 'My magazine'), magSlots(o), el('i', null, MAG.length ? `${n} of ${WORKS.length} pages ▶` : `0 of ${WORKS.length} pages`)); b.setAttribute('aria-label', `My magazine, ${n} of ${WORKS.length} pages`); b.disabled = !MAG.length; b.classList.toggle('has', MAG.length > 0);
+  const full = DROP && MAG.length === WORKS.length && n === MAG.length, md = $('#magDone'); if (md){ md.hidden = !(full && MAG.ready); md.firstChild.textContent = `All ${WORKS.length} pages are in`; }
+  b.replaceChildren(el('b', null, 'My magazine'), magSlots(o), el('i', null, full ? 'Complete · open ▶' : MAG.length ? `${n} of ${WORKS.length} pages ▶` : `0 of ${WORKS.length} pages`)); b.setAttribute('aria-label', `My magazine, ${n} of ${WORKS.length} pages`); b.disabled = !MAG.length; b.classList.toggle('has', MAG.length > 0);
   /* the magazine in her hand shows the same: its cover is her first page, and it gets thicker as pages go in */
   try { if (window.PLANET && PLANET.setMag){ const w0 = MAG[0] && o.wait !== 0 ? WORKS.find(x => x.id === MAG[0]) : null; PLANET.setMag(w0 ? localThumb(w0) : null, n); } } catch (e) {} }
 /* the page she just took becomes a page of her magazine: it comes up in the middle of the screen as a sheet, with its place written under it ("Cover", "Page 2"), then flies up into its slot in My magazine */
@@ -3810,9 +3821,11 @@ function grabAt(w, ver){ if (!w) return; if (!w.tracked){ w.tracked = true; wind
       window.glitchTrack(`grabbed ${w.title}: version ${n}`); const k = MAG.indexOf(w.id) + 1; if (!DROP) toast(k === 1 ? 'Grabbed. It is your cover.' : `Grabbed. Page ${k} of your magazine.`, 2800);
       /* the Archive counts the pages back in as she saves them */
       else if (MAG.length < WORKS.length && !w.said){ w.said = true; const left = WORKS.length - MAG.length; setTimeout(() => toast(MAG.length === 1 ? `One page back from the glitch. It’s your cover. ${left} to go.` : MAG.length === 3 ? '3 pages back. That’s a magazine already. Take more, or open My magazine, top left.' : `${MAG.length} pages back. It’s starting to look like a magazine.`, 3400), 1500); }
-      if (MAG.length === WORKS.length && !MAG.told){ MAG.told = true; setTimeout(() => lumiSay([[DROP ? 'That’s every page. The old {issue 08} is gone, so nobody can say yours is wrong. Open My magazine, top left, and put it together.' : 'You have a page from every artwork. Open My magazine, top left, when you are ready.']]), 900); } },
+      if (MAG.length === WORKS.length && !MAG.told){ MAG.told = true; setTimeout(() => lumiSay([[DROP ? 'That’s every page. The old {issue 08} is gone, so nobody can say yours is wrong. Now open your magazine and put it together.' : 'You have a page from every artwork. Open My magazine, top left, when you are ready.']], () => { MAG.ready = true; magHud(); }), 900);
+        /* if her line is not answered, the button still comes */ setTimeout(() => { if (!MAG.ready){ MAG.ready = true; magHud(); } }, 9000); } },
     onLeave: () => { PLANET.paused = false; if (DROP) PLANET.putBack(w.id); } }); }
-function leaveToMag(){ if (!MAG.length) return; window.glitchTrack('opened my magazine'); try { PLANET.paused = false; PLANET.stop(); } catch (e) {} $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['carrying your pages out', 'she wakes up'], openMyMag); }
+$('#magDone').addEventListener('click', () => leaveToMag());
+function leaveToMag(){ if (!MAG.length) return; const md0 = $('#magDone'); if (md0) md0.hidden = true; window.glitchTrack('opened my magazine'); try { PLANET.paused = false; PLANET.stop(); } catch (e) {} $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['carrying your pages out', 'she wakes up'], openMyMag); }
 /* a page as it is now: which work, which stage, who made it that way, and what AI did to it */
 function pageNow(w){ const n = w.page == null ? (STAGE0[w.id] || 0) : w.page, info = STAGE_INFO[w.id], ns = info ? info.credits.map(c => c[1]) : [], names = ns.length > 1 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : ns[0] || '';
   const cu = !!(w.custom && n === (w.custom.page || 0)); /* her own drawn page stands in the place of the page with no AI */
@@ -3932,13 +3945,13 @@ function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S 
   for (let k = 0; k < shs.length; k += k ? 2 : 1){ const gp = shs.slice(k, k ? k + 2 : 1), sp = el('div', gp.length < 2 ? 'pcs one' : 'pcs'); sp.dataset.l = !k ? 'Cover' : gp.length < 2 ? `Page ${k + 1}` : `Pages ${k + 1} and ${k + 2}`; sp.append(...gp); S.append(sp); }
   paperSlip(shs.length);
   $('#pcCount').textContent = `${shs.length} pages · A4`; document.body.classList.add('papercopy'); P.hidden = false; P.scrollTop = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); }
-/* the order slip under the magazine. She can order her issue two ways: a printed copy, or a digital copy by email. Each one is an order for the magazine (Glitch) to fill by hand.
+/* the order slip under the magazine. There is one way to order: Send order, which sends her issue to the magazine (Glitch) as a print order. (By email was taken out again.)
    PRINT_ORD.want.print / .email: '' not ordered, 'sending', 'sent', 'failed', 'off' (a test run, or a sheet script that takes no files: the order is then the row in the sheet only) */
-const ORDER_WAYS = { print: ['Printed copy', 'printed copy', 'Ordered: a printed copy.'], email: ['By email', 'digital copy by email', 'Ordered: a digital copy, to the email you gave at the start.'] };
-function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, 'Choose how you want it: a printed copy, or a digital copy by email.'));
-  Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $(k === 'print' ? '#pcPrint' : '#pcMail');
-    if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? `${w[0]}: that did not go through. Press the button again.` : `${w[2]}${window.GLITCH_TEST ? ' (Test run: nothing was sent.)' : ''}`));
-    btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[0]} ✓`; });
+const ORDER_WAYS = { print: ['Send order', 'print order', 'Order sent. Your issue is with Glitch Magazine now.', 'Order sent'] };
+function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, '“Send order” sends your issue to Glitch Magazine as a print order.'));
+  Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $('#pcPrint');
+    if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : `${w[2]}${window.GLITCH_TEST ? ' (Test run: nothing was sent.)' : ''}`));
+    btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[3]} ✓`; });
   $('#pcSlip').replaceChildren(box); }
 /* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
    Only when that script says it takes print orders (its answer to a plain GET says "Print orders: on"): an older script would try to put the file in a cell of the sheet. Nothing is sent in a test run.
@@ -3951,12 +3964,12 @@ async function sendOrderPdf(want){ const url = window.GLITCH_CONFIG.SHEET_URL; i
 function closePaperCopy(){ $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
 $('#pcBack').addEventListener('click', closePaperCopy);
 $('#printCopy').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closePaperCopy(); });
-/* Printed copy / By email: the order goes to the magazine. It is one more row in the study's sheet (stage 'order: printed copy' or 'order: digital copy by email'), then her pages as one file, whose name starts with print- or email-. Each way is sent once */
+/* Send order: the order goes to the magazine. It is one more row in the study's sheet (stage 'order: print order'), then her pages as one file, whose name starts with print-. It is sent once */
 async function orderWay(k){ const wt = PRINT_ORD.want = PRINT_ORD.want || {}, w = ORDER_WAYS[k], n = document.querySelectorAll('#pcSheets .pcp').length; if (wt[k] === 'sending' || wt[k] === 'sent' || wt[k] === 'off') return;
   if (!wt[k]){ PRINT_ORD.paper = true; PRINT_ORD.wants = [PRINT_ORD.wants, w[1]].filter(Boolean).join(' + '); window.glitchTrack(`order: ${w[1]}`); if (LAST_SUM) sendResults(LAST_SUM, `order: ${w[1]}`); }
   wt[k] = 'sending'; paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); try { wt[k] = await sendOrderPdf(k); } catch (e) { wt[k] = 'failed'; } window.glitchTrack(`order: ${w[1]}, pages ${wt[k]}`);
   paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-$('#pcPrint').addEventListener('click', () => orderWay('print')); $('#pcMail').addEventListener('click', () => orderWay('email'));
+$('#pcPrint').addEventListener('click', () => orderWay('print'));
 /* what the slip under her issue says in grab mode: one sentence, then each page in order */
 function slipPages(){ const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), n = ps.length, withAi = ps.filter(p => p.n > 0 || p.ai).length, changed = ps.filter(p => p.w.grab && p.w.grab.stage !== p.n).length, out = WORKS.filter(w => w.grab && !MAG.includes(w.id)).length;
   const s = [`My issue has ${n} page${n === 1 ? '' : 's'}. ${withAi === 0 ? 'None of them carries AI.' : withAi === n ? (n === 1 ? 'It carries AI.' : 'All of them carry AI.') : `${withAi} of them carr${withAi === 1 ? 'ies' : 'y'} AI.`}`];
