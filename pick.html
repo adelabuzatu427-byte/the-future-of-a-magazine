@@ -3956,10 +3956,13 @@ function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S 
 /* the order slip under the magazine. There is one way to order: Send order, which sends her issue to the magazine (Glitch) as a print order. (By email was taken out again.)
    PRINT_ORD.want.print / .email: '' not ordered, 'sending', 'sent', 'failed', 'off' (a test run, or a sheet script that takes no files: the order is then the row in the sheet only) */
 const ORDER_WAYS = { print: ['Send order', 'print order', 'Order sent. Now fill in your details below on this page, and your issue goes to print.', 'Order sent'] };
-function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, '“Send order” sends your issue to Glitch Magazine.'), el('span', null, 'It is printed once you fill in your details, below on this page.'));
+/* the order is final: while it is being sent and once it is sent, she cannot go back (12 Dec). If sending failed, Back is there again */
+const orderLocked = () => { const st = (PRINT_ORD.want || {}).print; return st === 'sending' || st === 'sent' || st === 'off'; };
+function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Glitch, issue 08 · Issue by ${PRINT_ORD.name} · ${n} pages`), el('span', null, '“Send order” sends your issue to Glitch Magazine. After that, you cannot go back or change it.'), el('span', null, 'It is printed once you fill in your details, below on this page.'));
   Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $('#pcPrint');
     if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : w[2]));
     btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[3]} ✓`; });
+  $('#pcBack').hidden = orderLocked();
   $('#pcSlip').replaceChildren(box); }
 /* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
    Only when that script says it takes print orders (its answer to a plain GET says "Print orders: on"): an older script would try to put the file in a cell of the sheet. Nothing is sent in a test run.
@@ -3969,7 +3972,7 @@ async function sendOrderPdf(want){ const url = window.GLITCH_CONFIG.SHEET_URL; i
   const pdf = await issuePdf('print'), b64 = await new Promise((r, no) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(pdf.blob); });
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'print', at: new Date().toISOString(), id: window.GLITCH_SESSION, name: PRINT_ORD.name, email: PLAYER.email, pages: pdf.pages, wants: want, file: `${want === 'email' ? 'email' : 'print'}-${pdf.file}`, pdf: b64 }) });
   return /^ok/.test(await res.text()) ? 'sent' : 'failed'; }
-function closePaperCopy(){ $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
+function closePaperCopy(){ if (orderLocked()) return; $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
 $('#pcBack').addEventListener('click', closePaperCopy);
 $('#printCopy').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') closePaperCopy(); });
 /* Send order: the order goes to the magazine. It is one more row in the study's sheet (stage 'order: print order'), then her pages as one file, whose name starts with print-. It is sent once */
