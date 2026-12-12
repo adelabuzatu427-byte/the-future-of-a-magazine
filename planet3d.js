@@ -199,11 +199,11 @@ function setDropMode(v){ DROP_MODE = !!v;
   if (DROP_MODE) setupDrops(); }
 /* each hanging picture is a page of the magazine: paper with a running head, the picture, a headline, lines of text and a page number.
    The back of the sheet is a page of text. The picture is drawn in when its file has loaded */
-function pageTextures(w, i, ver){ const mk = () => { const c = document.createElement('canvas'); c.width = 768; c.height = 1024; return c; }, F = mk(), B = mk(), ft = new THREE.CanvasTexture(F), bt = new THREE.CanvasTexture(B);
+function pageTextures(w, i, ver, lo){ const K = lo ? 0.5 : 1, mk = () => { const c = document.createElement('canvas'); c.width = 768 * K; c.height = 1024 * K; return c; }, F = mk(), B = mk(), ft = new THREE.CanvasTexture(F), bt = new THREE.CanvasTexture(B);
   [ft, bt].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }); /* the back is seen from behind, so it is turned round to read the right way */ bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -1; bt.offset.x = 1;
   const lines = (g, x, y, wd, n, seed) => { const r = mulberry(seed); g.fillStyle = 'rgba(30,30,34,.45)'; for (let k = 0; k < n; k++) g.fillRect(x, y + k * 13, wd * (k === n - 1 ? 0.4 + r() * 0.3 : 0.9 + r() * 0.1), 4); };
   const head = g => { g.textBaseline = 'alphabetic'; g.fillStyle = '#17171b'; g.font = `900 22px ${FONT}`; g.textAlign = 'left'; g.fillText('GLITCH', 48, 58); g.font = `600 13px ${FONT}`; g.textAlign = 'right'; g.fillStyle = '#6a6a70'; g.fillText('ISSUE 08  ·  THE FUTURE ISSUE', 720, 56); g.fillStyle = '#17171b'; g.fillRect(48, 70, 672, 2); };
-  const draw = im => { const g = F.getContext('2d'), right = i % 2 === 0; g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, 768, 1024); head(g);
+  const draw = im => { const g = F.getContext('2d'), right = i % 2 === 0; g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, 768, 1024); head(g);
     /* the picture, cropped to fill its box, keeping the top of it */
     const bx = 48, by = 92, bw = 672, bh = 690; g.fillStyle = '#d9d6cd'; g.fillRect(bx, by, bw, bh);
     if (im){ const s = Math.max(bw / im.width, bh / im.height), sw = bw / s, sh = bh / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * 0.12, sw, sh, bx, by, bw, bh); }
@@ -215,7 +215,7 @@ function pageTextures(w, i, ver){ const mk = () => { const c = document.createEl
     if (ver){ g.fillStyle = '#8ff0ff'; g.fillRect(bx + bw - 150, by + 18, 132, 34); g.fillStyle = '#08080b'; g.font = `800 16px ${FONT}`; g.textAlign = 'center'; g.fillText(`AI · ${ver}`, bx + bw - 84, by + 41); g.textAlign = 'left'; }
     lines(g, 48, 886, 320, 7, 11 + i); lines(g, 400, 886, 320, 7, 31 + i);
     g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = right ? 'right' : 'left'; g.fillText(String(6 + i).padStart(2, '0'), right ? 720 : 48, 998); ft.needsUpdate = true; };
-  { const g = B.getContext('2d'); g.fillStyle = '#ebe8df'; g.fillRect(0, 0, 768, 1024); head(g); for (let c = 0; c < 3; c++) lines(g, 48 + c * 230, 104, 212, 64, 70 + i * 3 + c);
+  { const g = B.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#ebe8df'; g.fillRect(0, 0, 768, 1024); head(g); for (let c = 0; c < 3; c++) lines(g, 48 + c * 230, 104, 212, 64, 70 + i * 3 + c);
     g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = i % 2 ? 'right' : 'left'; g.fillText(String(7 + i).padStart(2, '0'), i % 2 ? 720 : 48, 998); bt.needsUpdate = true; }
   draw(null); const im = new Image(); im.onload = () => draw(im); im.src = w.src; return { ft, bt }; }
 /* one hanging page. w: its work; src: its picture; ver: 0 for the page itself, 1, 2, ... for the Archive's AI versions of it */
@@ -226,23 +226,43 @@ function pageGeo(W, H, i){ const geo = new THREE.PlaneGeometry(W, H, 14, 18), p 
   geo.translate(0, -H / 2 - 0.03, 0); geo.computeVertexNormals(); return geo; }
 function setupDrops(){ if (DROPS.length) return; const all = GALLERIES.flatMap(G => G.works), n = all.length;
   /* the pages themselves, close around her: to her left, to her right and in front of her as she faces the Archive */
-  all.forEach((w, i) => { const a = n > 1 ? -2.0 + 4.0 * i / (n - 1) : 0, R = Math.abs(a) < 0.6 ? 8 : 5.6; hangPage(w, ORIGS[w.id] || w.src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.3, 1.0, i); });
-  /* the Archive's AI versions of them, many more pages, in a wider and looser circle behind those: the versions of one page mixed in among the others' */
+  /* these are the only pages she can take: they hang larger than all the others, each under its own lamp */
+  all.forEach((w, i) => { const a = n > 1 ? -2.0 + 4.0 * i / (n - 1) : 0, R = Math.abs(a) < 0.6 ? 8.8 : 6.6; hangPage(w, ORIGS[w.id] || w.src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.9, 0.95, i, false, true); });
+  /* the Archive's AI versions of them, many more pages, in a wider and looser circle behind those: the versions of one page mixed in among the others'. They are background: smaller, dimmer, no lamp, no circle, and she cannot take them (she picks a version on the page's own screen) */
   const vs = []; all.forEach(w => (VERSIONS[w.id] || []).forEach((src, k) => vs.push({ w, src, ver: k + 1 })));
   vs.sort((p, q) => p.ver - q.ver || all.indexOf(p.w) - all.indexOf(q.w)); const r = mulberry(808), m = vs.length;
-  vs.forEach((v, j) => { const a = m > 1 ? -2.3 + 4.6 * (j + 0.5 * (j % 2)) / m : 0, R = (j % 2 ? 9.6 : 7.4) + r() * 0.8;
-    hangPage(v.w, v.src, v.ver, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.1 + r() * 0.35, 0.8 + r() * 0.9, n + j); });
+  vs.forEach((v, j) => { const a = m > 1 ? -2.35 + 4.7 * (j + 0.5 * (j % 2)) / m : 0, R = (j % 3 === 0 ? 14.5 : j % 3 === 1 ? 17 : 19.5) + r() * 1.2;
+    /* background: they hang well behind the six pages and above head height, so at the floor, where she walks, there is nothing but those six */
+    hangPage(v.w, v.src, v.ver, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.25 + r() * 0.5, 3.3 + (j % 3) * 1.3 + r() * 1.8, n + j, 'soft'); });
+  /* the place she starts from: a ring on the floor, with a line of light running from it to each of the six pages */
+  { const hub = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.24, 64), new THREE.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.5, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); hub.rotation.x = -Math.PI / 2; hub.position.set(START.x, terrainH(START.x, START.z) + 0.12, START.z); scene.add(hub); }
   /* and above and behind all of them, a cloud of pages from older issues of Glitch, hung higher, larger and further out, so the Archive is full of paper */
-  const xs = EXTRAS.length; EXTRAS.forEach((src, j) => { const a = -2.45 + 4.9 * (j + r() * 0.6) / xs, R = 11 + (j % 3) * 2.2 + r() * 1.5;
-    hangPage({ id: null, title: 'From an older issue' }, src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.3 + r() * 0.6, 2.4 + r() * 2.6, n + m + j, true); }); }
+  const xs = EXTRAS.length; EXTRAS.forEach((src, j) => { const a = -2.45 + 4.9 * (j + r() * 0.6) / xs, R = 22 + (j % 3) * 2.6 + r() * 2;
+    hangPage({ id: null, title: 'From an older issue' }, src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.8 + r() * 0.9, 5 + r() * 4.5, n + m + j, true); }); }
+/* a flat strip of light lying on the floor from one place to another, following the ground */
+function floorStrip(x0, z0, x1, z1, wd, up = 0.11){ const N = 10, pos = [], uv = [], idx = [], dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, nx = -dz / L * wd / 2, nz = dx / L * wd / 2;
+  for (let k = 0; k <= N; k++){ const q = k / N, x = x0 + dx * q, z = z0 + dz * q, y = terrainH(x, z) + up; pos.push(x - nx, y, z - nz, x + nx, y, z + nz); uv.push(0, q * L / 1.6, 1, q * L / 1.6); if (k < N){ const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; }
+/* the light in those strips runs from the middle out to the pages */
+const WAY_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,.25)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,.25)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; return t; })();
+ANIM.push((t, dt) => { if (DROP_MODE) WAY_TEX.offset.y -= dt * 0.55; });
+/* a soft column of light standing on the circle where she takes a page: bright at the floor, gone at head height */
+const PAD_GEO = (() => { const g = new THREE.CylinderGeometry(0.66, 0.66, 1, 40, 1, true); g.translate(0, 0.5, 0); return g; })();
+const PAD_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,.3)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
 /* one mark for "you can take this": blue clips at the top of the page and a blue circle on the floor in front of it. A page she cannot take (one from an older issue, or another version of a page she already has) is greyed, with plain clips and no circle */
 const CLIP_ON = new THREE.MeshStandardMaterial({ color: 0x8ff0ff, emissive: 0x8ff0ff, emissiveIntensity: 1.8, roughness: 0.3 });
-function dimPage(d){ d.dim = true; d.mats[0].color.set(0x8a8a92); d.mats[0].emissiveIntensity = 0.14; d.mats[1].color.set(0x8a8a92); d.mats[1].emissiveIntensity = 0.1; d.mats[2].color.set(0x9a9aa2); d.mats[2].emissiveIntensity = 0.16; d.mats[3].color.set(0x4c4c52); d.clips.forEach(c => { c.material = STEEL; }); d.ring.visible = false; }
-function hangPage(w, src, ver, x, z, H, lift, i, decor){ { const fy = terrainH(x, z);
+/* the lamp over a page she can take: a warm strip of light, and a soft beam falling from it over the page */
+const LAMP_ON = new THREE.MeshStandardMaterial({ color: 0xfff1dc, emissive: 0xffe9c8, emissiveIntensity: 1.9, roughness: 0.4 });
+const BEAM_GEO = (() => { const g = new THREE.CylinderGeometry(0.1, 1, 1, 28, 1, true); g.translate(0, -0.5, 0); return g; })();
+const BEAM_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.34)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
+const POOL_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+/* soft: an AI version in the background, still in colour but quiet. Without it: a page from an older issue, greyed */
+function dimPage(d, soft){ d.dim = true; if (soft){ d.mats[0].color.set(0xa2a2aa); d.mats[0].emissiveIntensity = 0.15; d.mats[1].color.set(0x8c8c94); d.mats[1].emissiveIntensity = 0.1; d.mats[2].color.set(0xb0b0b8); d.mats[2].emissiveIntensity = 0.2; d.mats[3].color.set(0x5a5a62); } else { d.mats[0].color.set(0x8a8a92); d.mats[0].emissiveIntensity = 0.14; d.mats[1].color.set(0x8a8a92); d.mats[1].emissiveIntensity = 0.1; d.mats[2].color.set(0x9a9aa2); d.mats[2].emissiveIntensity = 0.16; d.mats[3].color.set(0x4c4c52); } d.clips.forEach(c => { c.material = STEEL; }); d.ring.visible = false; }
+function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terrainH(x, z);
     const W = H * 0.75, top = fy + lift + H, g = new THREE.Group(), T = new THREE.Group(), yaw = Math.atan2(START.x - x, START.z - z);
     g.position.set(x, top, z); g.rotation.y = yaw; scene.add(g); g.add(T);
     /* a page of the magazine: a sheet of paper, printed on both sides, held at its top edge by two clips */
-    const PT = pageTextures({ src, title: w.title }, i, ver), geo = pageGeo(W, H, i);
+    const PT = pageTextures({ src, title: w.title }, i, ver, !!decor), geo = pageGeo(W, H, i);
     const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: PT.ft, emissive: 0xffffff, emissiveMap: PT.ft, emissiveIntensity: 0.42, roughness: 0.92, side: THREE.FrontSide, shadowSide: THREE.DoubleSide })); front.castShadow = true; T.add(front);
     const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: PT.bt, emissive: 0xffffff, emissiveMap: PT.bt, emissiveIntensity: 0.3, roughness: 0.92, side: THREE.BackSide })); T.add(back);
     const clips = [-1, 1].map(k => { const clip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.05), CLIP_ON); clip.position.set(k * (W / 2 - 0.1), -0.03, 0); T.add(clip); return clip; });
@@ -260,10 +280,29 @@ function hangPage(w, src, ver, x, z, H, lift, i, decor){ { const fy = terrainH(x
     const vx = x + Math.sin(yaw) * 1.4, vz = z + Math.cos(yaw) * 1.4;
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 48), new THREE.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.4, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(vx, terrainH(vx, vz) + 0.15, vz); scene.add(ring);
     const view = new V3(vx, 0, vz); if (!ver) w.view = view;
-    const d = { w, id: w.id, ver, view, g, T, ring, x, z, top, yaw, i, state: 'rest', t0: 0, fl, wg, H, tiltY, pop: 0.3, spent: !!decor, mats: [front.material, back.material, pic.material, rimM], clips, op: 1 };
-    if (decor) dimPage(d); DROPS.push(d); } }
+    /* a page she can take hangs under its own lamp: a strip light on two short arms from its wires, with a beam down over the page and onto the floor where she stands */
+    let lamp = null;
+    if (star){ const L = new THREE.Group(); L.position.set(0, 0.36, 0.3); wg.add(L);
+      L.add(new THREE.Mesh(new THREE.BoxGeometry(W * 0.96, 0.07, 0.2), STEEL)); const strip = new THREE.Mesh(new THREE.BoxGeometry(W * 0.9, 0.025, 0.13), LAMP_ON); strip.position.y = -0.045; L.add(strip);
+      [-1, 1].forEach(k => { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.34), STEEL); arm.position.set(k * (W / 2 - 0.1), 0.02, -0.15); L.add(arm); });
+      const spot = new THREE.SpotLight(0xfff1dc, 20, 9, 0.6, 0.9, 1.5); spot.position.set(0, -0.06, 0); L.add(spot); spot.target.position.set(0, -(H + lift) - 0.36, 0.7); L.add(spot.target);
+      const beam = new THREE.Mesh(BEAM_GEO, new THREE.MeshBasicMaterial({ map: BEAM_TEX, color: 0xfff1dc, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide })); /* a short, faint glow under the strip: it ends above the picture, so the picture is never washed out */ beam.position.set(0, -0.06, 0); beam.scale.set(W * 0.6, 0.62, 0.42); beam.renderOrder = 3; L.add(beam);
+      /* the page itself is brighter than the background pages */
+      front.material.emissiveIntensity = 0.5; pic.material.emissiveIntensity = 0.6;
+      /* and the pool of light it leaves on the floor, between the page and the circle she stands on */
+      const px = x + Math.sin(yaw) * 0.75, pz = z + Math.cos(yaw) * 0.75, pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 40), new THREE.MeshBasicMaterial({ map: POOL_TEX, color: 0xfff1dc, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(px, terrainH(px, pz) + 0.12, pz); scene.add(pool);
+      const col = new THREE.Mesh(PAD_GEO, new THREE.MeshBasicMaterial({ map: PAD_TEX, color: 0x8ff0ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); col.position.set(vx, terrainH(vx, vz) + 0.12, vz); col.scale.set(1, 2.6, 1); col.renderOrder = 3; scene.add(col);
+      const hx = vx - START.x, hz = vz - START.z, hl = Math.hypot(hx, hz) || 1, way = new THREE.Mesh(floorStrip(START.x + hx / hl * 1.4, START.z + hz / hl * 1.4, vx - hx / hl * 0.85, vz - hz / hl * 0.85, 0.3), new THREE.MeshBasicMaterial({ map: WAY_TEX, color: 0x8ff0ff, transparent: true, opacity: 0.85, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); way.renderOrder = 2; scene.add(way);
+      /* under the line of light, a dark lane: it covers the floor's own white lines, so the way to the page is the one clean line on the floor */
+      { const lane = new THREE.Mesh(floorStrip(START.x + hx / hl * 1.3, START.z + hz / hl * 1.3, vx - hx / hl * 0.75, vz - hz / hl * 0.75, 1.3, 0.09), new THREE.MeshBasicMaterial({ color: 0x06070b, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide })); lane.renderOrder = 1; scene.add(lane); }
+      lamp = { spot, beam, strip, pool, col, way, on: 1, I: 20 }; }
+    const d = { w, id: w.id, ver, view, g, T, ring, x, z, top, yaw, i, state: 'rest', t0: 0, fl, wg, H, tiltY, pop: 0.3, spent: !!decor, mats: [front.material, back.material, pic.material, rimM], clips, op: 1, lamp };
+    if (decor) dimPage(d, decor === 'soft'); DROPS.push(d); } }
 ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.g, T = d.T;
   if (d.spent && !d.dim) dimPage(d);
+  /* the lamp goes out when its page is in her magazine */
+  if (d.lamp){ const L = d.lamp, want = d.state === 'gone' ? 0 : 1; if (Math.abs(L.on - want) > 0.004){ L.on = damp(L.on, want, 3, dt); if (Math.abs(L.on - want) < 0.01) L.on = want; L.spot.intensity = L.I * L.on; L.beam.material.opacity = 0.09 * L.on; L.beam.visible = L.pool.visible = L.on > 0.02; L.pool.material.opacity = 0.12 * L.on; L.strip.material = L.on > 0.3 ? LAMP_ON : STEEL; L.col.visible = L.on > 0.02; L.way.material.opacity = (0.25 + 0.6 * L.on); }
+    if (L.col.visible) L.col.material.opacity = (0.2 + 0.07 * Math.sin(t * 2.2 + d.i)) * L.on; }
   if (d.state === 'rest' || d.state === 'back'){ const near = NEAR && NEAR.id === d.id && NEAR.ver === d.ver && !d.spent; let dy = 0, sw = 1;
     /* a page hanging between the camera and her fades away, so it never covers her */
     { const cx = PL.pos.x - camera.position.x, cz = PL.pos.z - camera.position.z, L = Math.hypot(cx, cz) || 1, px = d.x - camera.position.x, pz = d.z - camera.position.z, along = (px * cx + pz * cz) / (L * L), side = Math.abs(px * cz - pz * cx) / L;
@@ -278,9 +317,9 @@ ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.
     d.pop = damp(d.pop, near ? 1 : 0.25 + close * 0.45, 4, dt); d.fl.position.z = d.H * (0.03 + 0.1 * d.pop); d.fl.scale.setScalar(1 + 0.06 * d.pop);
     T.rotation.z = Math.sin(t * 0.9 + d.i * 2) * 0.03 * sw; T.rotation.x = (Math.sin(t * 0.7 + d.i) * 0.05 + Math.sin(t * 1.9 + d.i * 3) * 0.015) * sw;
     d.ring.material.opacity = damp(d.ring.material.opacity, d.spent ? 0 : near ? 0.95 : 0.4 + 0.15 * Math.sin(t * 2.2 + d.i), 6, dt); }
-  else if (d.state === 'lift'){ /* it comes off its wires and down into her raised left hand, getting as small as a sheet she can hold */ const k = clamp((t - d.t0 - 0.2) / 0.55, 0, 1), e = k * k * (3 - 2 * k), s = lerp(1, 0.27 / d.H, e);
-    rose.g.updateWorldMatrix(true, true); HANDA.getWorldPosition(_ga); g.position.set(lerp(d.x, _ga.x, e), lerp(d.top, _ga.y + 0.135, e), lerp(d.z, _ga.z, e)); T.rotation.x *= 0.8; T.rotation.z *= 0.8; g.scale.setScalar(s); d.fl.position.z = d.H * 0.03; d.ring.material.opacity *= 0.8;
-    if (k >= 1){ d.state = 'held'; g.visible = d.ring.visible = false; g.scale.setScalar(1); SHEET.m.visible = true; GRAB.mode = 'hold'; } } }); });
+  else if (d.state === 'lift'){ /* she does not take it down with her hands: the page stays on its wires, comes forward a little and lights up while she chooses */ const k = clamp((t - d.t0) / 0.4, 0, 1);
+    d.pop = damp(d.pop, 1, 6, dt); d.fl.position.z = d.H * (0.03 + 0.1 * d.pop); d.fl.scale.setScalar(1 + 0.06 * d.pop); T.rotation.x *= 0.85; T.rotation.z *= 0.85; g.scale.setScalar(1 + 0.04 * k); d.ring.material.opacity = damp(d.ring.material.opacity, 0.95, 6, dt);
+    if (k >= 1){ d.state = 'held'; GRAB.mode = 'hold'; } } }); });
 /* the page she is at (or has in her hands) of a work: the one she took, else the one she stands at, else the page itself */
 let LIFTED = null, LASTNEAR = null; /* LASTNEAR: the last page she stood at; NEAR is cleared while the game is paused, as it is when she takes one */
 const dropOf = id => (LIFTED && LIFTED.id === id ? LIFTED : null) || (LASTNEAR && LASTNEAR.id === id && DROPS.find(d => d.id === id && d.ver === LASTNEAR.ver)) || DROPS.find(d => d.id === id && !d.ver);
@@ -709,15 +748,23 @@ const SHEET = (() => { const mat = new THREE.MeshStandardMaterial({ color: 0xfff
   return { m, load(src){ const mine = ++tok; if (!src) return; ARTLOAD.load(src, t => { if (mine !== tok) return; t.colorSpace = THREE.SRGBColorSpace; const ar = t.image.width / t.image.height, box = 0.2 / 0.27; if (ar < box){ t.repeat.set(1, ar / box); t.offset.set(0, (1 - ar / box) * 0.88); } else { t.repeat.set(box / ar, 1); t.offset.set((1 - box / ar) / 2, 0); } put(t); }); } }; })();
 const GRAB = { mode: '', t0: 0, d: null, onLand: null, landed: true, p: [0, 0, 0, 0, 0, 0, 0, 0, 0] }, _ga = new V3(), _gb = new V3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), GRAB_TW = 1.5;
 /* where her arms go for each part of it: right arm x, z, right elbow x and twist; left arm x, z, left elbow x; then how much the right and the left arm follow this and not her walk */
-const GRAB_POSE = { reach: [0, 0, 0, 0, -2.5, 0.12, -0.12, 0, 1], back: [0, 0, 0, 0, -2.5, 0.12, -0.12, 0, 1], hold: [0, 0, 0, 0, -0.55, -0.05, -1.1, 0, 1], put: [-0.55, 0.3, -0.6, GRAB_TW, -0.8, -0.35, -0.8, 1, 1] };
+/* she does not reach for the page any more (her arms stay as they are while she chooses); for the transfer she only holds her magazine up, in her right hand */
+const GRAB_POSE = { reach: [0, 0, 0, 0, 0, 0, 0, 0, 0], back: [0, 0, 0, 0, 0, 0, 0, 0, 0], hold: [0, 0, 0, 0, 0, 0, 0, 0, 0], put: [-0.55, 0.3, -0.6, GRAB_TW, 0, 0, 0, 1, 0] };
+/* the transfer shows as a line of light from the place where the page hung to the sheet as it flies, and a glow that travels with the sheet */
+const TRAIL = (() => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3)); const ln = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0, toneMapped: false, depthWrite: false })); ln.frustumCulled = false; ln.visible = false; scene.add(ln);
+  const glow = new THREE.PointLight(0x8ff0ff, 0, 5, 1.6); scene.add(glow);
+  return { set(a, b, k){ const p = geo.attributes.position; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, b.x, b.y, b.z); p.needsUpdate = true; ln.visible = true; ln.material.opacity = 0.75 * (1 - k); glow.position.copy(b); glow.intensity = 16 * Math.sin(k * Math.PI); }, off(){ ln.visible = false; glow.intensity = 0; } }; })();
 ANIM.push(t => { const m = GRAB.mode; if (!m) return; rose.g.updateWorldMatrix(true, true);
   if (m === 'back' && t - GRAB.t0 > 0.45) GRAB.mode = '';
   if (m === 'hold' && SHEET.m.visible){ HANDA.getWorldPosition(SHEET.m.position); HANDA.getWorldQuaternion(SHEET.m.quaternion); }
-  if (m === 'put'){ const k = clamp((t - GRAB.t0 - 0.7) / 0.65, 0, 1), e = k * k * (3 - 2 * k);
-    if (!GRAB.landed){ HANDA.getWorldPosition(_ga); MAGA.getWorldPosition(_gb); HANDA.getWorldQuaternion(_qa); MAGA.getWorldQuaternion(_qb); SHEET.m.position.lerpVectors(_ga, _gb, e); SHEET.m.position.y += Math.sin(e * Math.PI) * 0.1; SHEET.m.quaternion.slerpQuaternions(_qa, _qb, e); }
+  if (m === 'put'){ const F = GRAB.from, k = clamp((t - GRAB.t0 - (F ? 0.5 : 0.7)) / (F ? 1.2 : 0.65), 0, 1), e = k * k * (3 - 2 * k);
+    if (!GRAB.landed){ MAGA.getWorldPosition(_gb); MAGA.getWorldQuaternion(_qb); if (F){ _ga.copy(F.p); _qa.copy(F.q); } else { HANDA.getWorldPosition(_ga); HANDA.getWorldQuaternion(_qa); }
+      SHEET.m.position.lerpVectors(_ga, _gb, e); SHEET.m.position.y += Math.sin(e * Math.PI) * (F ? 0.45 : 0.1); SHEET.m.quaternion.slerpQuaternions(_qa, _qb, e);
+      /* from the size of the hanging page down to a sheet of her magazine, glowing on the way */
+      if (F){ SHEET.m.scale.setScalar(lerp(F.s, 1, Math.pow(e, 0.7))); SHEET.m.material.emissiveIntensity = 0.4 + 0.9 * Math.sin(e * Math.PI); TRAIL.set(F.p, SHEET.m.position, k); } }
     /* the sheet is on the magazine: it is part of it now (the page tells the magazine to get thicker, and to take this picture if it is the cover) */
-    if (k >= 1 && !GRAB.landed){ GRAB.landed = true; SHEET.m.visible = false; const f = GRAB.onLand; GRAB.onLand = null; if (f) f(); }
-    if (t - GRAB.t0 > 1.95) GRAB.mode = ''; } });
+    if (k >= 1 && !GRAB.landed){ GRAB.landed = true; SHEET.m.visible = false; SHEET.m.scale.setScalar(1); SHEET.m.material.emissiveIntensity = 0.4; TRAIL.off(); GRAB.from = null; const f = GRAB.onLand; GRAB.onLand = null; if (f) f(); }
+    if (t - GRAB.t0 > 2.3) GRAB.mode = ''; } });
 /* a soft light that travels with the camera, so she is never just a silhouette in here */
 const ROSE_LIGHT = new THREE.PointLight(0xe6f2ff, 9, 12, 1.4); scene.add(ROSE_LIGHT);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: 0x05060a, transparent: true, opacity: 0.4, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
@@ -975,13 +1022,17 @@ window.PLANET = {
   stop(){ running = false; },
   /* hanging art (see above) */
   get dropMode(){ return DROP_MODE; }, set dropMode(v){ setDropMode(v); },
+  /* the six pages she can take: where each is on the screen (x and y from -1 to 1, back: behind the camera), how far she is from its circle, and whether it is in her magazine already */
+  get marks(){ if (!DROP_MODE) return []; const v = new V3(), out = []; for (const d of DROPS){ if (d.ver || !d.id || !d.lamp) continue; v.set(d.x, d.top + 0.3, d.z).project(camera);
+      out.push({ id: d.id, x: v.x, y: v.y, back: v.z > 1, dist: Math.hypot(PL.pos.x - d.view.x, PL.pos.z - d.view.z), gone: d.state === 'gone' || d.spent, near: !!(NEAR && NEAR.id === d.id) || d.state === 'lift' || d.state === 'held' }); } return out; },
   lift(id){ const d = dropOf(id); if (d && d.state === 'rest'){ d.state = 'lift'; d.t0 = simT; LIFTED = d; GRAB.mode = 'reach'; GRAB.t0 = simT; GRAB.d = d; SHEET.m.visible = false; const im = d.mats[2].map && d.mats[2].map.image; SHEET.load(im && (im.currentSrc || im.src)); } },
-  putBack(id){ const d = dropOf(id); if (d && (d.state === 'held' || d.state === 'lift')){ d.state = 'back'; d.t0 = simT; d.g.visible = d.ring.visible = true; } if (LIFTED === d) LIFTED = null; SHEET.m.visible = false; if (GRAB.mode){ GRAB.mode = 'back'; GRAB.t0 = simT; } },
+  putBack(id){ const d = dropOf(id); if (d && (d.state === 'held' || d.state === 'lift')){ d.state = 'rest'; d.g.visible = d.ring.visible = true; } if (LIFTED === d) LIFTED = null; SHEET.m.visible = false; SHEET.m.scale.setScalar(1); TRAIL.off(); GRAB.from = null; GRAB.mode = ''; },
   /* the page she took goes with her; the other pages of that work stay hanging, but she cannot take them any more */
   take(id, ver, src, onLand){ const d = dropOf(id); if (d){ d.state = 'gone'; d.g.visible = d.ring.visible = false; } /* ver: the version with AI she took. Its own hanging copy goes too: its wires stay, empty */
     DROPS.forEach(e => { if (e.id === id && e !== d){ e.spent = true; if (ver && e.ver === ver){ e.state = 'gone'; e.g.visible = false; if (e.ring) e.ring.visible = false; } } }); if (LIFTED === d) LIFTED = null;
     /* src: the picture of the page as she made it, onLand: called when the sheet lies on her magazine. With the sheet in her hand she lays it on; with no sheet (or the Archive not running) it is on at once */
-    if (GRAB.mode === 'hold' && SHEET.m.visible && running){ SHEET.load(src); GRAB.mode = 'put'; GRAB.t0 = simT; GRAB.landed = false; GRAB.onLand = onLand || null; } else { SHEET.m.visible = false; GRAB.mode = ''; GRAB.landed = true; if (onLand) onLand(); } },
+    /* the transfer: a sheet with her page on it leaves the place where the page hung and flies into the magazine in her hand, getting smaller on the way */
+    if (GRAB.mode === 'hold' && d && running){ SHEET.load(src); GRAB.from = { p: new V3(d.x, d.top - d.H / 2, d.z), q: d.g.quaternion.clone(), s: d.H / 0.27 }; SHEET.m.position.copy(GRAB.from.p); SHEET.m.quaternion.copy(GRAB.from.q); SHEET.m.scale.setScalar(GRAB.from.s); SHEET.m.visible = true; GRAB.mode = 'put'; GRAB.t0 = simT; GRAB.landed = false; GRAB.onLand = onLand || null; } else { SHEET.m.visible = false; SHEET.m.scale.setScalar(1); TRAIL.off(); GRAB.from = null; GRAB.mode = ''; GRAB.landed = true; if (onLand) onLand(); } },
   /* for the tests: where the taking is, and how well the cover of the magazine faces the camera (1 is straight at it) */
   get _grab(){ rose.g.updateWorldMatrix(true, true); const n = new V3(-1, 0, 0).transformDirection(MAGHAND.m.matrixWorld), mp = MAGHAND.m.getWorldPosition(new V3()), c = camera.position.clone().sub(mp).normalize();
     return { mode: GRAB.mode, camD: +camera.position.distanceTo(PL.pos).toFixed(2), sheet: SHEET.m.visible, landed: GRAB.landed, coverToCam: +n.dot(c).toFixed(2), coverUp: +n.y.toFixed(2), magY: +(mp.y - PL.pos.y).toFixed(2), sheetY: +(SHEET.m.position.y - PL.pos.y).toFixed(2), sheetToMag: +SHEET.m.position.distanceTo(MAGA.getWorldPosition(new V3())).toFixed(2), lift: GRAB.d ? GRAB.d.state : '', pageScale: GRAB.d ? +GRAB.d.g.scale.x.toFixed(2) : 0 }; },

@@ -12,6 +12,9 @@
 
 /* only in the game's copy */
 .fromgame{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;justify-content:center;padding:.7rem 1rem;background:#111;border-bottom:1px solid #2a2a2a;font-size:.85rem;line-height:1.4;text-align:center}
+.fromgame[hidden]{display:none}
+/* opened by Edit inside the game: only the slider for her page shows, as the team made it; the way to the other pages of the site, the logo and the title are left out (the game shows her choices above) */
+html.gedit nav.backbar,html.gedit .look-page .logo,html.gedit .look-page .kicker,html.gedit .look-page .progress{display:none!important}html.gedit .look-page{padding-top:22px!important}
 .fromgame b{color:var(--accent);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
 .fromgame a{color:#f2f2f2;text-underline-offset:3px}
 .choose-cards .choose-card:nth-of-type(2){display:none}
@@ -28,7 +31,7 @@ main > .final-h ~ .final-h, main > .final-h ~ .final-h + .review{display:none}
         var mine = function(a){ return (Array.isArray(a) ? a : []).filter(function(x){ return /^look-0[1-3]$/.test(x); }); }; try { window.GLITCH_GAME_LOOKS = mine(JSON.parse(sessionStorage.getItem('glitch-game-looks') || '[]')); } catch (e) {}
         try { var raw = sessionStorage.getItem('glitch-from-game'); if (!raw) return; var note = JSON.parse(raw); sessionStorage.removeItem('glitch-from-game');
         window.GLITCH_FROM_GAME = { at: Math.max(0, Math.min(2, note.at | 0)) }; window.GLITCH_GAME_LOOKS = mine(note.looks); sessionStorage.setItem('glitch-game-looks', JSON.stringify(window.GLITCH_GAME_LOOKS)); if (location.hash !== '#photography') history.replaceState(null, '', '#photography');
-        var bar = document.getElementById('fromGame'); bar.hidden = false; if (note.drawn) document.getElementById('fromGameText').textContent = 'Your paper copy starts here, with the pages you took in the Archive. A page you personalised shows here as the version under your changes. Slide to change the AI on a page.';
+        var bar = document.getElementById('fromGame'); /* opened by Edit inside the game: the game shows its own bar above this page, with the way back */ bar.hidden = !!note.edit; if (note.edit) document.documentElement.classList.add('gedit'); if (note.drawn) document.getElementById('fromGameText').textContent = 'Your paper copy starts here, with the pages you took in the Archive. A page you personalised shows here as the version under your changes. Slide to change the AI on a page.';
         if (note.test) document.getElementById('fromGameAgain').href = '../index.html?test'; } catch (e) {} })();
     </script>
     <script src="glitch-main.js"></script>
