@@ -488,6 +488,14 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 .proof .psay{margin:0;font:italic 700 clamp(17px,2.3vw,22px)/1.42 var(--display);color:#17171b;max-width:32ch}
 .proof .pwh{margin:16px 0 4px;font-size:12.5px;font-weight:600;color:#666}.proof .pwhat{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5;font-weight:600;color:#17171b}
 .proof .pwhat.plain{list-style:none;padding-left:0;display:grid;gap:4px}
+/* her pages as short rows: place, maker, one tag (dark when the page carries AI) */
+.proof .pwhat.rows{margin-top:18px;gap:0;font-size:13px;line-height:1.35;border-top:1px solid rgba(23,23,27,.14)}
+.proof .pwhat.rows li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(23,23,27,.14)}
+.proof .pwhat.rows b{font-weight:800}
+.proof .pwhat.rows span{font-weight:500;color:#4a4a50}
+.proof .pwhat.rows i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:#666;border:1px solid rgba(23,23,27,.25);border-radius:3px;padding:3px 7px}
+.proof .pwhat.rows i.ai{color:#fff;background:#17171b;border-color:#17171b}
+@media(max-width:560px){.proof .pwhat.rows li{grid-template-columns:46px minmax(0,1fr);row-gap:5px}.proof .pwhat.rows i{grid-column:2;justify-self:start}}
 .proof .pdone{margin:4px 0 0;font:800 19px/1.2 var(--display);letter-spacing:-.01em;color:#17171b}
 .proof .pmore{background:none;border:0;padding:0;margin-top:4px;font:600 12.5px var(--display);color:#1f2f86;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}.proof .pmore:focus-visible{outline:2px solid #1f2f86;outline-offset:3px}
 /* the page facing the cover: her editor's letter, set large */
@@ -3194,7 +3202,7 @@ function openOrder(){ const O = $('#order'); O.hidden = false; /* in the grab ga
   ['#00aeef', '#ec008c', '#fff200', '#17171b', '#8a8a8a', '#cfcfcf'].forEach(c => { const i = el('i'); i.style.background = c; bar.append(i); }); head.append(hl, bar);
   const left = el('div', 'pleft'), cn = coverNow(); left.append(el('p', 'psay', `“${PRINT_ORD.says}”`));
   /* under the sentence, exactly what she is signing for: each thing AI did to the picture, in order */
-  if (SP){ const ol = el('ol', 'pwhat plain'); SP.items.forEach(t => ol.append(el('li', null, t))); left.append(el('p', 'pwh', SP.head), ol); }
+  if (SP){ const ol = el('ol', 'pwhat plain rows'); SP.items.forEach(t => { const li = el('li'); li.append(el('b', null, t[0]), el('span', null, t[1]), el('i', t[3] ? 'ai' : null, t[2])); ol.append(li); }); left.append(ol); }
   else if (cn && cn.steps.length){ const ol = el('ol', 'pwhat'); cn.steps.forEach(t => ol.append(el('li', null, t))); left.append(el('p', 'pwh', 'What AI did to it, in order:'), ol); }
   const sign = el('div', 'psign'), line = el('div', 'sigline'), lab = el('span', 'siglab', SP ? 'Your name on the issue' : 'Your name on the cover'); line.append(el('span', 'x', '×'));
   if (PRINT_ORD.done){ line.append(el('span', 'sig', PRINT_ORD.name)); const more = el('button', 'pmore', 'Customise more pictures in Glitch Print'); more.type = 'button'; more.addEventListener('click', openPrintApp);
@@ -3972,10 +3980,12 @@ async function orderWay(k){ const wt = PRINT_ORD.want = PRINT_ORD.want || {}, w 
 $('#pcPrint').addEventListener('click', () => orderWay('print'));
 /* what the slip under her issue says in grab mode: one sentence, then each page in order */
 function slipPages(){ const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), n = ps.length, withAi = ps.filter(p => p.n > 0 || p.ai).length, changed = ps.filter(p => p.w.grab && p.w.grab.stage !== p.n).length, out = WORKS.filter(w => w.grab && !MAG.includes(w.id)).length;
-  const s = [`My issue has ${n} page${n === 1 ? '' : 's'}. ${withAi === 0 ? 'None of them carries AI.' : withAi === n ? (n === 1 ? 'It carries AI.' : 'All of them carry AI.') : `${withAi} of them carr${withAi === 1 ? 'ies' : 'y'} AI.`}`];
-  const bits = []; if (changed) bits.push(`changed the version on ${changed}`); if (out) bits.push(`took out ${out}`);
-  s.push(bits.length ? `After I saw what they were, I ${bits.join(' and ')}.` : 'After I saw what they were, I changed nothing.');
-  return { says: s.join(' '), head: 'My pages, in order:', items: ps.map((p, k) => `${k ? `Page ${k + 1}` : 'Cover'}: ${pageLine(p)}.`) }; }
+  /* kept to the essentials (12 Dec): how many pages, how many with AI, and what she changed after the reveal, only if she changed something */
+  const s = [`${n} page${n === 1 ? '' : 's'}.`, withAi === 0 ? 'No AI.' : withAi === n ? (n === 1 ? 'With AI.' : 'All with AI.') : `${withAi} with AI.`];
+  const bits = []; if (changed) bits.push(`changed ${changed}`); if (out) bits.push(`took out ${out}`);
+  if (bits.length) s.push(`Then I ${bits.join(' and ')}.`);
+  /* one row a page: its place, who made it, and one tag */
+  return { says: s.join(' '), items: ps.map((p, k) => [k ? `${k + 1}` : 'Cover', p.names.charAt(0).toUpperCase() + p.names.slice(1), `${p.ai ? (p.n ? 'More AI' : 'Made by AI') : (p.n ? 'AI added' : 'No AI')}${p.custom ? ' · personalised' : ''}`, !!(p.ai || p.n)]) }; }
 /* Glitch Print: her last job as editor. The team's Customise for print site runs inside this program; what she picks there stays on that site
    (the game cannot read it), so the game only records that she opened it and how long she spent */
 function openPrintApp(){ const A = $('#printApp'), F = $('#printFrame'); if (!F.dataset.on){ F.src = PRINT_URL; F.dataset.on = '1'; } $('#printOut').href = PRINT_URL;
