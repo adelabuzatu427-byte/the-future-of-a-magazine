@@ -6,7 +6,7 @@
    looks may also carry side (-1 left wall, 1 right wall), z, ar and sub (the small line on the plate); end is where the end wall stands.
    HALL.mark(id, 'seen' | 'picked') changes a picture's circle and frame; HALL.deskOpen(true) wakes the desk.  HALL.paused = true freezes her. */
 import * as THREE from 'three';
-import { makeRose } from './rose.js?v=10';
+import { makeRose } from './rose.js?v=11';
 
 const W = 8, H = 5.6, ZS = 3; let ZE = -45, LEN = ZS - ZE, MID = (ZS + ZE) / 2, DESK_TXT = { locked: 'SEE ALL THREE LOOKS FIRST', open: 'LAY OUT ISSUE 08 HERE' };
 const AR = { 'garment-0': 0.563, 'lilac-0': 0.5625, 'gown-mermaid': 1 };

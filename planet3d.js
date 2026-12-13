@@ -1,7 +1,7 @@
 /* Inside the Archive: its memory, as a place. A circuit board for a floor under a great fan, banks of memory for halls,
    a red-hot core, cables and arms and screens everywhere. Rose walks it, with Pip. Exposes window.PLANET. */
 import * as THREE from 'three';
-import { makeRose } from './rose.js?v=10';
+import { makeRose } from './rose.js?v=11';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const TAU = Math.PI * 2, V3 = THREE.Vector3, $ = s => document.querySelector(s);
@@ -202,23 +202,21 @@ function setDropMode(v){ DROP_MODE = !!v;
    The back of the sheet is a page of text. The picture is drawn in when its file has loaded */
 function pageTextures(w, i, ver, lo){ const K = lo ? 0.5 : 1, mk = () => { const c = document.createElement('canvas'); c.width = 768 * K; c.height = 1024 * K; return c; }, F = mk(), B = mk(), ft = new THREE.CanvasTexture(F), bt = new THREE.CanvasTexture(B);
   [ft, bt].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }); /* the back is seen from behind, so it is turned round to read the right way */ bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -1; bt.offset.x = 1;
-  const lines = (g, x, y, wd, n, seed) => { const r = mulberry(seed); g.fillStyle = 'rgba(30,30,34,.45)'; for (let k = 0; k < n; k++) g.fillRect(x, y + k * 13, wd * (k === n - 1 ? 0.4 + r() * 0.3 : 0.9 + r() * 0.1), 4); };
-  const head = g => { g.textBaseline = 'alphabetic'; g.fillStyle = '#17171b'; g.font = `900 22px ${FONT}`; g.textAlign = 'left'; g.fillText('GLITCH', 48, 58); g.font = `600 13px ${FONT}`; g.textAlign = 'right'; g.fillStyle = '#6a6a70'; g.fillText('ISSUE 08  ·  THE FUTURE ISSUE', 720, 56); g.fillStyle = '#17171b'; g.fillRect(48, 70, 672, 2); };
-  const draw = im => { const g = F.getContext('2d'), right = i % 2 === 0; g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, 768, 1024); head(g);
-    /* the picture, cropped to fill its box, keeping the top of it */
-    const bx = 48, by = 92, bw = 672, bh = 690; g.fillStyle = '#d9d6cd'; g.fillRect(bx, by, bw, bh);
-    if (im){ const s = Math.max(bw / im.width, bh / im.height), sw = bw / s, sh = bh / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) * 0.12, sw, sh, bx, by, bw, bh); }
-    /* the picture itself floats in front of the paper (see setupDrops), so on the sheet it is only its shadow: the print, darkened */
-    g.fillStyle = 'rgba(22,22,28,.62)'; g.fillRect(bx, by, bw, bh);
-    g.textAlign = 'left'; g.fillStyle = '#17171b'; g.font = `900 44px ${FONT}`; g.fillText('THE NEW COUTURE', 48, 838);
-    g.font = `600 14px ${FONT}`; g.fillStyle = '#6a6a70'; g.fillText(String(w.title || '').toUpperCase() + (ver ? `  ·  AI VERSION ${ver}` : ''), 48, 864);
+  const lines = (g, x, y, wd, n, seed) => { const r = mulberry(seed); g.fillStyle = 'rgba(226,228,236,.22)'; for (let k = 0; k < n; k++) g.fillRect(x, y + k * 13, wd * (k === n - 1 ? 0.4 + r() * 0.3 : 0.9 + r() * 0.1), 4); };
+  const head = g => { g.textBaseline = 'alphabetic'; g.fillStyle = '#f4f4f2'; g.font = `900 26px ${FONT}`; g.textAlign = 'left'; g.fillText('GLITCH', 40, 62); g.font = `700 13px ${FONT}`; g.textAlign = 'right'; g.fillStyle = '#9aa0ad'; g.fillText('ISSUE 08  ·  THE FUTURE ISSUE', 728, 60); /* a thin line round the sheet, so black paper still has an edge in the dark */ g.strokeStyle = '#3c404b'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 765, 1021); };
+  const draw = im => { const g = F.getContext('2d'), right = i % 2 === 0; g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#0e0f13'; g.fillRect(0, 0, 768, 1024); head(g);
+    /* 13 Dec: a full-page picture, the way a fashion magazine prints one: the picture takes almost the whole sheet, with one line under it. (Before: a small picture, a big headline and rows of grey text.)
+       The picture itself floats in front of the paper (see hangPage), so on the sheet there is only the soft shadow it throws */
+    const bx = 40, by = 92, bw = 688, bh = 812; g.fillStyle = '#060608'; g.fillRect(bx, by, bw, bh);
+    g.save(); g.shadowColor = 'rgba(8,8,14,.6)'; g.shadowBlur = 44 * K; g.shadowOffsetY = 14 * K; g.fillStyle = 'rgba(24,24,30,.55)'; g.fillRect(bx + 30, by + 30, bw - 60, bh - 60); g.restore();
+    g.textAlign = 'left'; g.fillStyle = '#f4f4f2'; g.font = `900 30px ${FONT}`; g.fillText('THE NEW COUTURE', 40, 958);
+    g.font = `700 13px ${FONT}`; g.fillStyle = '#9aa0ad'; g.fillText(String(w.title || '').toUpperCase() + (ver ? `  ·  AI VERSION ${ver}` : ''), 40, 986);
     /* a version made by the Archive's AI carries a small tag on its picture */
     if (ver){ g.fillStyle = '#8ff0ff'; g.fillRect(bx + bw - 150, by + 18, 132, 34); g.fillStyle = '#08080b'; g.font = `800 16px ${FONT}`; g.textAlign = 'center'; g.fillText(`AI · ${ver}`, bx + bw - 84, by + 41); g.textAlign = 'left'; }
-    lines(g, 48, 886, 320, 7, 11 + i); lines(g, 400, 886, 320, 7, 31 + i);
-    g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = right ? 'right' : 'left'; g.fillText(String(6 + i).padStart(2, '0'), right ? 720 : 48, 998); ft.needsUpdate = true; };
-  { const g = B.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#ebe8df'; g.fillRect(0, 0, 768, 1024); head(g); for (let c = 0; c < 3; c++) lines(g, 48 + c * 230, 104, 212, 64, 70 + i * 3 + c);
-    g.fillStyle = '#17171b'; g.font = `800 20px ${FONT}`; g.textAlign = i % 2 ? 'right' : 'left'; g.fillText(String(7 + i).padStart(2, '0'), i % 2 ? 720 : 48, 998); bt.needsUpdate = true; }
-  draw(null); const im = new Image(); PEND++; im.onload = () => { PEND--; draw(im); }; im.onerror = () => { PEND--; }; im.src = w.src; return { ft, bt }; }
+    g.fillStyle = '#8ff0ff'; g.font = `800 22px ${FONT}`; g.textAlign = 'right'; g.fillText(String(6 + i).padStart(2, '0'), 728, 960); ft.needsUpdate = true; };
+  { const g = B.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#0e0f13'; g.fillRect(0, 0, 768, 1024); head(g); for (let c = 0; c < 3; c++) lines(g, 48 + c * 230, 104, 212, 64, 70 + i * 3 + c);
+    g.fillStyle = '#f4f4f2'; g.font = `800 20px ${FONT}`; g.textAlign = i % 2 ? 'right' : 'left'; g.fillText(String(7 + i).padStart(2, '0'), i % 2 ? 720 : 48, 998); bt.needsUpdate = true; }
+  draw(null); return { ft, bt }; }
 /* one hanging page. w: its work; src: its picture; ver: 0 for the page itself, 1, 2, ... for the Archive's AI versions of it */
 /* a sheet of paper, not a board: it bows a little towards the bottom, and one bottom corner curls up. Its top edge, where the clips hold it, is at y = 0 */
 function pageGeo(W, H, i){ const geo = new THREE.PlaneGeometry(W, H, 14, 18), p = geo.attributes.position, r = i % 2 ? -1 : 1;
@@ -235,8 +233,7 @@ function setupDrops(){ if (DROPS.length) return; const all = GALLERIES.flatMap(G
   vs.forEach((v, j) => { const a = m > 1 ? -2.35 + 4.7 * (j + 0.5 * (j % 2)) / m : 0, R = (j % 3 === 0 ? 14.5 : j % 3 === 1 ? 17 : 19.5) + r() * 1.2;
     /* background: they hang well behind the six pages and above head height, so at the floor, where she walks, there is nothing but those six */
     hangPage(v.w, v.src, v.ver, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.25 + r() * 0.5, 3.3 + (j % 3) * 1.3 + r() * 1.8, n + j, 'soft'); });
-  /* the place she starts from: a ring on the floor, with a line of light running from it to each of the six pages */
-  { const hub = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.24, 64), new THREE.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.5, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); hub.rotation.x = -Math.PI / 2; hub.position.set(START.x, terrainH(START.x, START.z) + 0.12, START.z); scene.add(hub); }
+  /* the place she starts from had a ring on the floor: taken out (12 Dec) */
   /* and above and behind all of them, a cloud of pages from older issues of Glitch, hung higher, larger and further out, so the Archive is full of paper */
   const xs = EXTRAS.length; EXTRAS.forEach((src, j) => { const a = -2.45 + 4.9 * (j + r() * 0.6) / xs, R = 22 + (j % 3) * 2.6 + r() * 2;
     hangPage({ id: null, title: 'From an older issue' }, src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.8 + r() * 0.9, 5 + r() * 4.5, n + m + j, true); }); }
@@ -266,14 +263,16 @@ function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terr
     const PT = pageTextures({ src, title: w.title }, i, ver, !!decor), geo = pageGeo(W, H, i);
     const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: PT.ft, emissive: 0xffffff, emissiveMap: PT.ft, emissiveIntensity: 0.42, roughness: 0.92, side: THREE.FrontSide, shadowSide: THREE.DoubleSide })); front.castShadow = true; T.add(front);
     const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: PT.bt, emissive: 0xffffff, emissiveMap: PT.bt, emissiveIntensity: 0.3, roughness: 0.92, side: THREE.BackSide })); T.add(back);
-    const clips = [-1, 1].map(k => { const clip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.05), CLIP_ON); clip.position.set(k * (W / 2 - 0.1), -0.03, 0); T.add(clip); return clip; });
+    /* 13 Dec: the sheet hangs from a slim dark rail, like a poster hanger, with the two clips on it */
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(W + 0.16, 0.075, 0.06), new THREE.MeshStandardMaterial({ color: 0x15161b, roughness: 0.32, metalness: 0.85 })); rail.position.set(0, -0.005, 0); rail.castShadow = true; T.add(rail);
+    const clips = [-1, 1].map(k => { const clip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.15, 0.085), CLIP_ON); clip.position.set(k * (W / 2 - 0.1), -0.03, 0); T.add(clip); return clip; });
     /* the 3D effect: the picture is its own layer, floating in front of its paper. It comes further out as she walks up to the page.
        The layer sits over the picture box of the page and is cropped the same way (filling the box, keeping the top) */
-    const pw = W * 0.875, ph = H * 0.674, fl = new THREE.Group(); fl.position.set(0, -0.03 - H * 0.4268, H * 0.05); T.add(fl);
+    const pw = W * 0.896, ph = H * 0.793, fl = new THREE.Group(); fl.position.set(0, -0.03 - H * 0.4863, H * 0.05); T.add(fl);
     PEND++; const ptex = ARTLOAD.load(src, tx => { PEND--; const ar = tx.image.width / tx.image.height, box = pw / ph; if (ar < box){ tx.repeat.set(1, ar / box); tx.offset.set(0, (1 - ar / box) * 0.88); } else { tx.repeat.set(box / ar, 1); tx.offset.set((1 - box / ar) / 2, 0); } }, undefined, () => { PEND--; }); ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: ptex, emissive: 0xffffff, emissiveMap: ptex, emissiveIntensity: 0.5, roughness: 0.5 })); fl.add(pic); let rimM;
     /* a thin bright edge behind the floating picture, so it reads as a separate layer */
-    { const rim = new THREE.Mesh(new THREE.PlaneGeometry(pw + 0.03, ph + 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); rim.position.z = -0.004; fl.add(rim); rimM = rim.material; }
+    { const rim = new THREE.Mesh(new THREE.PlaneGeometry(pw + 0.022, ph + 0.022), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); rim.position.z = -0.004; fl.add(rim); rimM = rim.material; }
     /* two wires going up into the dark */
     const wg = new THREE.Group(); wg.position.set(x, top, z); wg.rotation.y = yaw; scene.add(wg); const tiltY = (i % 2 ? -1 : 1) * 0.4;
     [-1, 1].forEach(k => { const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 60, 6), CHROME); wire.position.set(k * (W / 2 - 0.1), 30, 0); wg.add(wire); });
@@ -289,15 +288,14 @@ function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terr
       const spot = new THREE.SpotLight(0xfff1dc, 20, 9, 0.6, 0.9, 1.5); spot.position.set(0, -0.06, 0); L.add(spot); spot.target.position.set(0, -(H + lift) - 0.36, 0.7); L.add(spot.target);
       const beam = new THREE.Mesh(BEAM_GEO, new THREE.MeshBasicMaterial({ map: BEAM_TEX, color: 0xfff1dc, transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide })); /* a short, faint glow under the strip: it ends above the picture, so the picture is never washed out */ beam.position.set(0, -0.06, 0); beam.scale.set(W * 0.6, 0.62, 0.42); beam.renderOrder = 3; L.add(beam);
       /* the page itself is brighter than the background pages */
-      front.material.emissiveIntensity = 0.5; pic.material.emissiveIntensity = 0.6;
+      front.material.emissiveIntensity = 0.55; pic.material.color.set(0x8a8a8a); pic.material.emissiveIntensity = 0.74;
+      { const halo = new THREE.Mesh(new THREE.PlaneGeometry(W * 2.3, H * 1.8), new THREE.MeshBasicMaterial({ map: POOL_TEX, color: 0xffe9c8, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); halo.position.set(0, -H * 0.5, -0.14); halo.renderOrder = 1; T.add(halo); }
       /* and the pool of light it leaves on the floor, between the page and the circle she stands on */
       const px = x + Math.sin(yaw) * 0.75, pz = z + Math.cos(yaw) * 0.75, pool = new THREE.Mesh(new THREE.CircleGeometry(1.5, 40), new THREE.MeshBasicMaterial({ map: POOL_TEX, color: 0xfff1dc, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(px, terrainH(px, pz) + 0.12, pz); scene.add(pool);
       const col = new THREE.Mesh(PAD_GEO, new THREE.MeshBasicMaterial({ map: PAD_TEX, color: 0x8ff0ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); col.position.set(vx, terrainH(vx, vz) + 0.12, vz); col.scale.set(1, 2.6, 1); col.renderOrder = 3; scene.add(col);
-      const hx = vx - START.x, hz = vz - START.z, hl = Math.hypot(hx, hz) || 1, way = new THREE.Mesh(floorStrip(START.x + hx / hl * 1.4, START.z + hz / hl * 1.4, vx - hx / hl * 0.85, vz - hz / hl * 0.85, 0.3), new THREE.MeshBasicMaterial({ map: WAY_TEX, color: 0x8ff0ff, transparent: true, opacity: 0.85, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); way.renderOrder = 2; scene.add(way);
-      /* under the line of light, a dark lane: it covers the floor's own white lines, so the way to the page is the one clean line on the floor */
-      { const lane = new THREE.Mesh(floorStrip(START.x + hx / hl * 1.3, START.z + hz / hl * 1.3, vx - hx / hl * 0.75, vz - hz / hl * 0.75, 1.3, 0.09), new THREE.MeshBasicMaterial({ color: 0x06070b, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide })); lane.renderOrder = 1; scene.add(lane); }
+      const hx = vx - START.x, hz = vz - START.z, hl = Math.hypot(hx, hz) || 1, way = new THREE.Mesh(floorStrip(START.x + hx / hl * 1.4, START.z + hz / hl * 1.4, vx - hx / hl * 0.85, vz - hz / hl * 0.85, 0.3), new THREE.MeshBasicMaterial({ map: WAY_TEX, color: 0x8ff0ff, transparent: true, opacity: 0.85, toneMapped: false, side: THREE.DoubleSide, depthWrite: false })); way.renderOrder = 2; /* the line of light on the floor from her start to each page, and the dark lane under it, are taken out (12 Dec): the lamps and the map show where the pages are */ way.visible = false; scene.add(way);
       lamp = { spot, beam, strip, pool, col, way, on: 1, I: 20 }; }
-    const d = { w, id: w.id, ver, view, g, T, ring, x, z, top, yaw, i, state: 'rest', t0: 0, fl, wg, H, tiltY, pop: 0.3, spent: !!decor, mats: [front.material, back.material, pic.material, rimM], clips, op: 1, lamp };
+    const d = { w, id: w.id, ver, view, g, T, ring, x, z, top, yaw, i, state: 'rest', t0: 0, fl, wg, H, tiltY, pop: 0.3, spent: !!decor, mats: [front.material, back.material, pic.material, rimM, rail.material], clips, op: 1, lamp };
     if (decor) dimPage(d, decor === 'soft'); DROPS.push(d); } }
 ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.g, T = d.T;
   if (d.spent && !d.dim) dimPage(d);
@@ -307,7 +305,7 @@ ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.
   if (d.state === 'rest' || d.state === 'back'){ const near = NEAR && NEAR.id === d.id && NEAR.ver === d.ver && !d.spent; let dy = 0, sw = 1;
     /* a page hanging between the camera and her fades away, so it never covers her */
     { const cx = PL.pos.x - camera.position.x, cz = PL.pos.z - camera.position.z, L = Math.hypot(cx, cz) || 1, px = d.x - camera.position.x, pz = d.z - camera.position.z, along = (px * cx + pz * cz) / (L * L), side = Math.abs(px * cz - pz * cx) / L;
-      const hide = !near && along > -0.2 && along < 0.9 && side < d.H * 0.4 + 0.9 && camera.position.y < d.top + 0.6 && PL.pos.y + 1.6 > d.top - d.H - 0.4, o = damp(d.op, hide ? 0 : 1, 7, dt);
+      const hide = PV < 0.5 && !near && along > -0.2 && along < 0.9 && side < d.H * 0.4 + 0.9 && camera.position.y < d.top + 0.6 && PL.pos.y + 1.6 > d.top - d.H - 0.4, o = damp(d.op, hide ? 0 : 1, 7, dt);
       if (Math.abs(o - d.op) > 0.002 || (o > 0.998) !== (d.op > 0.998)){ d.op = Math.abs(o - (hide ? 0 : 1)) < 0.01 ? (hide ? 0 : 1) : o; d.mats.forEach(m => { m.transparent = d.op < 1; m.opacity = d.op; }); g.visible = d.op > 0.02; } }
     /* hung back on its wires: it drops a little, the wires catch it, and it swings out */
     if (d.state === 'back'){ const b = Math.min(1, (t - d.t0) / 0.9); dy = (1 - Math.min(1, b * 4)) * 0.9 - Math.sin(b * Math.PI * 2.5) * 0.22 * (1 - b) * (1 - b); sw = 1 + (1 - b) * 5; if (b >= 1) d.state = 'rest'; }
@@ -698,7 +696,7 @@ function updateLumi(dt, t){
 })();
 
 /* ---------- Pip ---------- */
-import { makePip } from './rose.js?v=10';
+import { makePip } from './rose.js?v=11';
 const PIP = makePip(); scene.add(PIP.g); PIP.given = false; PIP.arrive = 1; PIP.g.visible = false;
 /* Pip is not hers at first: the Archive makes him in its core and sends him out to her. He appears at the core's edge in a burst of light, then runs to her. */
 const PIP_GLOW = halo(0x9fefff, 1.1, 0.8); PIP_GLOW.visible = false; scene.add(PIP_GLOW);
@@ -875,11 +873,14 @@ function updateCamera(dt){
      and looks where she looks, so you see what she sees and still see her walking. V switches between this and the view from further back */
   PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 && GRAB.mode !== 'put' ? 1 : 0, GRAB.mode === 'put' ? 6 : 3.2, dt);
   if (PV > 0.001){ const cq = Math.cos(CAMS.pitch), dir = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq);
-    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.55, PL.pos.y + 1.55, PL.pos.z - Math.sin(CAMS.yaw) * 0.55), eye = pivot.clone().addScaledVector(dir, -1.7), ahead = pivot.clone().addScaledVector(dir, 10);
+    /* 13 Dec: this view is now through her own eyes. The camera sits at her head and she is not drawn (see below); V goes to the view from further back, where you see her */
+    const pivot = new V3(PL.pos.x, PL.pos.y + 1.6, PL.pos.z), eye = pivot.clone().addScaledVector(dir, 0.12), ahead = pivot.clone().addScaledVector(dir, 10);
     const fl = terrainH(eye.x, eye.z) + 0.45; if (eye.y < fl) eye.y = fl;
     /* inside a hall it stays inside the walls and under the roof */
     if (HALL){ const c = HALL.P.worldToLocal(eye.clone()); c.x = clamp(c.x, -6.9, 6.9); if (c.z < 3.4) c.y = Math.min(c.y, 4.2); c.z = Math.max(c.z, -6.1); eye.copy(HALL.P.localToWorld(c)); }
     camera.position.lerpVectors(CAMS.pos, eye, PV); camera.lookAt(ahead.lerpVectors(CAMS.look, ahead, PV)); }
+  /* she is drawn only in the view from further back (and while the Archive speaks, and while she takes a page): through her own eyes there is no body in the way */
+  rose.g.visible = PV < 0.55;
   ROSE_LIGHT.position.set(camera.position.x, camera.position.y + 0.7, camera.position.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);
 }
 let BASE_FOV = 52, INTRO_K = 1, LOCK = false, FOCUS = false, FK = 0, POV = true, PV = 0, GK = 0;
@@ -1050,6 +1051,8 @@ window.PLANET = {
   get paused(){ return paused; }, set paused(v){ paused = v; keys.clear(); if (v && NEAR){ NEAR = null; emit('near', null); } },
   /* locked: she can't walk or jump yet (the Archive is still talking). focus: the camera's close two-shot of her and the Archive */
   get locked(){ return LOCK; }, set locked(v){ LOCK = !!v; keys.clear(); }, focus(v){ FOCUS = !!v; },
+  /* keep(ids): these works are not for taking (their maker said no AI): their pages and their versions with AI do not hang in the Archive */
+  keep(ids){ const L = ids || []; DROPS.forEach(e => { if (e.id && L.includes(e.id)){ e.state = 'gone'; e.spent = true; e.g.visible = false; if (e.ring) e.ring.visible = false; } }); },
   set onEvent(f){ onEvent = f; },
   act(){ if (NEAR) emit('act', NEAR); }, get near(){ return NEAR; },
   setGoal(g){ GOAL = g; },

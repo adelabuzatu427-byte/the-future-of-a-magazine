@@ -146,7 +146,7 @@ let NEON = null;
 
 
 /* Rose, from the game */
-import { RM, makeRose, seatPose, makePip } from './rose.js?v=10';
+import { RM, makeRose, seatPose, makePip } from './rose.js?v=11';
 const rose = makeRose(); scene.add(rose.g);
 /* Pip, asleep beside her desk: curled up, breathing, tail now and then */
 const pip = makePip(); scene.add(pip.g); pip.g.visible = false;
