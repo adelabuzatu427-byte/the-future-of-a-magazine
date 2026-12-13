@@ -226,6 +226,7 @@ function pageGeo(W, H, i){ const geo = new THREE.PlaneGeometry(W, H, 14, 18), p 
 function setupDrops(){ if (DROPS.length) return; const all = GALLERIES.flatMap(G => G.works), n = all.length;
   /* the pages themselves, close around her: to her left, to her right and in front of her as she faces the Archive */
   /* these are the only pages she can take: they hang larger than all the others, each under its own lamp */
+  /* 13 Dec: a row along the walkway was tried and taken back the same day (the user: "pages back in a circle"). That version is kept in _past/2026-12-13-with-pages-along-path */
   all.forEach((w, i) => { const a = n > 1 ? -2.0 + 4.0 * i / (n - 1) : 0, R = Math.abs(a) < 0.6 ? 8.8 : 6.6; hangPage(w, ORIGS[w.id] || w.src, 0, START.x + Math.sin(a) * R, START.z + Math.cos(a) * R, 1.9, 0.95, i, false, true); });
   /* the Archive's AI versions of them, many more pages, in a wider and looser circle behind those: the versions of one page mixed in among the others'. They are background: smaller, dimmer, no lamp, no circle, and she cannot take them (she picks a version on the page's own screen) */
   const vs = []; all.forEach(w => (VERSIONS[w.id] || []).forEach((src, k) => vs.push({ w, src, ver: k + 1 })));
@@ -256,8 +257,8 @@ const BEAM_TEX = (() => { const c = document.createElement('canvas'); c.width = 
 const POOL_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 /* soft: an AI version in the background, still in colour but quiet. Without it: a page from an older issue, greyed */
 function dimPage(d, soft){ d.dim = true; if (soft){ d.mats[0].color.set(0xa2a2aa); d.mats[0].emissiveIntensity = 0.15; d.mats[1].color.set(0x8c8c94); d.mats[1].emissiveIntensity = 0.1; d.mats[2].color.set(0xb0b0b8); d.mats[2].emissiveIntensity = 0.2; d.mats[3].color.set(0x5a5a62); } else { d.mats[0].color.set(0x8a8a92); d.mats[0].emissiveIntensity = 0.14; d.mats[1].color.set(0x8a8a92); d.mats[1].emissiveIntensity = 0.1; d.mats[2].color.set(0x9a9aa2); d.mats[2].emissiveIntensity = 0.16; d.mats[3].color.set(0x4c4c52); } d.clips.forEach(c => { c.material = STEEL; }); d.ring.visible = false; }
-function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terrainH(x, z);
-    const W = H * 0.75, top = fy + lift + H, g = new THREE.Group(), T = new THREE.Group(), yaw = Math.atan2(START.x - x, START.z - z);
+function hangPage(w, src, ver, x, z, H, lift, i, decor, star, face){ { const fy = terrainH(x, z);
+    const W = H * 0.75, top = fy + lift + H, g = new THREE.Group(), T = new THREE.Group(), yaw = face ? Math.atan2(face[0] - x, face[1] - z) : Math.atan2(START.x - x, START.z - z);
     g.position.set(x, top, z); g.rotation.y = yaw; scene.add(g); g.add(T);
     /* a page of the magazine: a sheet of paper, printed on both sides, held at its top edge by two clips */
     const PT = pageTextures({ src, title: w.title }, i, ver, !!decor), geo = pageGeo(W, H, i);
@@ -297,11 +298,17 @@ function hangPage(w, src, ver, x, z, H, lift, i, decor, star){ { const fy = terr
       lamp = { spot, beam, strip, pool, col, way, on: 1, I: 20 }; }
     const d = { w, id: w.id, ver, view, g, T, ring, x, z, top, yaw, i, state: 'rest', t0: 0, fl, wg, H, tiltY, pop: 0.3, spent: !!decor, mats: [front.material, back.material, pic.material, rimM, rail.material], clips, op: 1, lamp };
     if (decor) dimPage(d, decor === 'soft'); DROPS.push(d); } }
+/* THE WAY (13 Dec): the column of light on the circle of the nearest page she has not taken is taller and brighter than the others, so it is seen from far. One at a time: when she takes the page, the next nearest one lights up. (Arrows on the floor were tried and taken out the same day.) */
+const WAY = { next: null };
+ANIM.push((t, dt) => { if (!DROP_MODE) return;
+  /* 13 Dec: the pages are numbered 1 to 6 round the circle, and the next one is the lowest number she has not taken (before: the nearest) */
+  let nx = null; for (const d of DROPS){ if (d.ver || !d.id || !d.lamp || d.spent || d.state !== 'rest') continue; if (!nx || d.i < nx.i) nx = d; }
+  WAY.next = nx; DROPS.forEach(d => { if (d.lamp) d.lamp.nx = damp(d.lamp.nx || 0, d === nx ? 1 : 0, 4, dt); }); });
 ANIM.push((t, dt) => { if (!DROP_MODE) return; DROPS.forEach(d => { const g = d.g, T = d.T;
   if (d.spent && !d.dim) dimPage(d);
   /* the lamp goes out when its page is in her magazine */
   if (d.lamp){ const L = d.lamp, want = d.state === 'gone' ? 0 : 1; if (Math.abs(L.on - want) > 0.004){ L.on = damp(L.on, want, 3, dt); if (Math.abs(L.on - want) < 0.01) L.on = want; L.spot.intensity = L.I * L.on; L.beam.material.opacity = 0.09 * L.on; L.beam.visible = L.pool.visible = L.on > 0.02; L.pool.material.opacity = 0.12 * L.on; L.strip.material = L.on > 0.3 ? LAMP_ON : STEEL; L.col.visible = L.on > 0.02; L.way.material.opacity = (0.25 + 0.6 * L.on); }
-    if (L.col.visible) L.col.material.opacity = (0.2 + 0.07 * Math.sin(t * 2.2 + d.i)) * L.on * clamp((Math.hypot(PL.pos.x - d.view.x, PL.pos.z - d.view.z) - 1.5) / 2.5, 0, 1); }
+    if (L.col.visible){ const k = L.nx || 0; L.col.scale.y = 2.6 + 6.4 * k; } if (L.col.visible) L.col.material.opacity = (0.2 + 0.07 * Math.sin(t * 2.2 + d.i)) * (1 + 1.3 * (L.nx || 0)) * L.on * clamp((Math.hypot(PL.pos.x - d.view.x, PL.pos.z - d.view.z) - 1.5) / 2.5, 0, 1); }
   if (d.state === 'rest' || d.state === 'back'){ const near = NEAR && NEAR.id === d.id && NEAR.ver === d.ver && !d.spent; let dy = 0, sw = 1;
     /* a page hanging between the camera and her fades away, so it never covers her */
     { const cx = PL.pos.x - camera.position.x, cz = PL.pos.z - camera.position.z, L = Math.hypot(cx, cz) || 1, px = d.x - camera.position.x, pz = d.z - camera.position.z, along = (px * cx + pz * cz) / (L * L), side = Math.abs(px * cz - pz * cx) / L;
@@ -771,7 +778,7 @@ const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.Mesh
 /* she arrives in front of the core, facing the Archive's tower of monitors */
 const START = new V3(0, 0, S.well[1] + 10), CHASE_OFF = 0.36; /* she starts in front of the core, on the walkway that leads away from it */
 const PL = { pos: START.clone(), vel: new V3(), spd: 0, yaw: 0.6, onGround: true, coyote: 0, buffer: 0, phase: 0, landK: 0, prevYaw: 0 };
-const CAMS = { yaw: -0.42, pitch: 0.17, dist: 4.2, lastDrag: -10, pos: new V3(), look: new V3() };
+const CAMS = { yaw: -0.42, pitch: 0.21, dist: 4.7, lastDrag: -10, pos: new V3(), look: new V3() };
 const keys = new Set(); let jumpWas = false, tJump = false, running = false, paused = false, simT = 0;
 addEventListener('keydown', e => { if (!running || paused) return; if (e.target.closest && e.target.closest('button, input, textarea')) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyV' && !e.repeat) POV = !POV; keys.add(e.code); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -779,7 +786,7 @@ addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', ()
   canvas.addEventListener('pointerdown', e => { if (!running || paused) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; CAMS.yaw -= dx * 0.005; CAMS.pitch = clamp(CAMS.pitch + dy * 0.003, -0.42, 1.1); CAMS.lastDrag = simT; });
   const end = e => { if (drag && e.pointerId === drag.id) drag = null; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-  canvas.addEventListener('wheel', e => { if (running) CAMS.dist = clamp(CAMS.dist + e.deltaY * 0.01, 2.2, 6); } /* the view from behind never pulls back so far that she is a dot */, { passive: true });
+  canvas.addEventListener('wheel', e => { if (running) CAMS.dist = clamp(CAMS.dist + e.deltaY * 0.01, 2.2, 8.5); } /* the view from behind never pulls back so far that she is a dot */, { passive: true });
 })();
 const stickIn = { x: 0, y: 0, on: false };
 (() => { const stick = $('#stick'), knob = $('#knob'); if (!stick) return;
@@ -883,7 +890,8 @@ function updateCamera(dt){
   rose.g.visible = PV < 0.55;
   ROSE_LIGHT.position.set(camera.position.x, camera.position.y + 0.7, camera.position.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);
 }
-let BASE_FOV = 52, INTRO_K = 1, LOCK = false, FOCUS = false, FK = 0, POV = true, PV = 0, GK = 0;
+/* 13 Dec (later): the view from further back is the usual one again, so she is seen while she walks. V goes to her own eyes and back */
+let BASE_FOV = 52, INTRO_K = 1, LOCK = false, FOCUS = false, FK = 0, POV = false, PV = 0, GK = 0;
 /* in her own eyes straight ahead is where she looks; from behind, the camera sits a little to one side of her */
 const chaseOff = () => PV > 0.5 ? 0 : CHASE_OFF;
 function resize(){ const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; if (w < 2 || h < 2) return; if (renderer.getPixelRatio() !== DPR()) renderer.setPixelRatio(DPR()); renderer.setSize(w, h, false); camera.aspect = w / h; BASE_FOV = w / h < 0.9 ? 74 : w / h < 1.3 ? 62 : 52; camera.updateProjectionMatrix(); }
@@ -1025,7 +1033,7 @@ window.PLANET = {
     const step = () => { for (let k = 0; k < 5 && list.length; k++){ try { renderer.initTexture(list.pop()); } catch (e) {} } if (list.length) setTimeout(step, 12); else if (done) done(); }; step(); },
   prepare(){ resize(); camera.position.set(-12, 60, 26); camera.lookAt(0, 0, 0); renderer.compile(scene, camera); renderer.render(scene, camera); },
   start(){ resize(); setTimeout(resize, 50); running = true; paused = false; simT = 0; INTRO_K = 0; PL.pos.copy(START); PL.pos.y = terrainH(START.x, START.z); PL.vel.set(0, 0, 0); PL.yaw = Math.PI;
-    CAMS.yaw = 0; CAMS.pitch = 0.17; CAMS.dist = 3.4; CAMS.look.copy(PL.pos); CAMS.pos.set(PL.pos.x - 12, PL.pos.y + 60, PL.pos.z + 26);
+    CAMS.yaw = 0; CAMS.pitch = 0.21; CAMS.dist = 4.7; /* 13 Dec: a little further back and higher than before (3.4), so all of her is in the picture, but still close */ CAMS.look.copy(PL.pos); CAMS.pos.set(PL.pos.x - 12, PL.pos.y + 60, PL.pos.z + 26);
     LUMI.pos.set(PL.pos.x + 5, 0, PL.pos.z - 4); LUMI.goal.copy(LUMI.home); PIP.pos.set(PL.pos.x - 1.2, 0, PL.pos.z + 0.6); clock.getDelta(); frame(); },
   stop(){ running = false; },
   /* hanging art (see above) */
@@ -1063,6 +1071,7 @@ window.PLANET = {
   /* for the small map: where she is, which way the camera looks, the works, the banks, the core and the files still lying around */
   get mapData(){ const fx = PL.pos.x - camera.position.x, fz = PL.pos.z - camera.position.z; return { me: [PL.pos.x, PL.pos.z], fwd: Math.atan2(fx, -fz), near: NEAR && NEAR.id, core: [WELL.x, WELL.z], start: S.start,
     banks: GALLERIES.map(G => ({ key: G.key, name: G.name, x: G.at[0], z: G.at[1] })), works: GALLERIES.flatMap(G => G.works.map(w => ({ id: w.id, x: w.view.x, z: w.view.z }))), shards: SHARDS.filter(s => !s.found).map(s => [s.x, s.z]) }; },
+  get _way(){ return { next: WAY.next && WAY.next.id, col: DROPS.filter(d => d.lamp).map(d => [d.id, +d.lamp.col.scale.y.toFixed(1)]) }; },
   _cam(yaw, pitch, dist){ CAMS.yaw = yaw; CAMS.pitch = pitch; CAMS.dist = dist; CAMS.lastDrag = simT + 999; },
   get info(){ return { fps: +FPS.toFixed(1), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pos: PL.pos.toArray().map(v => +v.toFixed(1)), near: NEAR }; }, galleries: GALLERIES,
 };
