@@ -406,6 +406,8 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #aiPick .apst-cnt{font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;color:#f4f4f2;white-space:nowrap}#aiPick .apst-cnt i{font-style:normal;font-size:12px;letter-spacing:.08em;color:#8d8d88}
 #aiPick .apst-nm{font:700 14px/1.3 var(--display);color:#f4f4f2;min-height:2.6em}
 #aiPick .apver span{display:none}
+/* the small tag in front of each tool's help line: AI, or Not AI */
+.aitag{display:inline-block;font:800 9.5px var(--display);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-right:8px;border:1px solid rgba(244,244,242,.4);color:#d5d5d0;vertical-align:1px;white-space:nowrap}.aitag.ai{background:#8ff0ff;border-color:#8ff0ff;color:#08080b}
 /* the zero tolerance pop-up, over the Personalise screen */
 .rulepop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(4,4,8,.74);padding:20px}
 .rulebox{max-width:340px;background:#101116;border:1.5px solid rgba(143,240,255,.6);border-radius:10px;padding:22px 22px 20px;text-align:center;color:#f4f4f2;font-family:var(--display);box-shadow:0 18px 60px rgba(0,0,0,.6)}
@@ -1324,7 +1326,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="apbig" id="apBig"><img id="apBigImg" alt="" draggable="false"><img id="apBigNext" alt="" draggable="false"><span class="apline"></span><canvas id="apCanvas" aria-label="Your page: paint on it" hidden></canvas><span class="apring" id="apRing" hidden></span><span class="apsel" id="apSel" hidden></span></div>
   <div class="aphang" id="apHang" hidden></div>
   <h1 class="aphead" id="apHead"><span class="l1">AI in</span> <span class="l2">this page?</span></h1>
-  <button class="apword no" id="apNo" type="button"><b>No AI</b><i>Keep it as made</i></button>
+  <button class="apword no" id="apNo" type="button"><b>No AI</b><i>Keep the original</i></button>
   <button class="apword ai" id="apYes" type="button"><b>With AI</b><i>See the versions ▶</i></button>
   <button class="apdrawbtn" id="apDraw" type="button">✎ Personalise</button>
   <div class="appanel" id="apPanel" hidden><b id="apTitle">Personalise</b><p id="apHow"></p><div class="apstage" id="apStage" hidden><div class="apst-top"><div class="apst-big" id="apStBig">Original</div><div class="apst-cnt" id="apStCnt"></div></div><div class="apst-nm" id="apStName"></div></div><div class="apticks" id="apTicks" role="group" aria-label="The stages" hidden></div><label class="apai apver" id="apVerRow"><span>No AI</span><input type="range" id="apVer" min="0" max="600" step="1" value="300" aria-label="How much AI on the page"><span>More AI</span></label><div class="apacts" id="apSteps" hidden></div><p class="apadds" id="apAdds" hidden></p><div class="aptabs" id="apTabs" role="tablist" aria-label="Tools"><button class="aptab" id="apTabFx" type="button" role="tab" aria-controls="apFx"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9.5" r="5.5"/><circle cx="15" cy="9.5" r="5.5"/><circle cx="12" cy="14.5" r="5.5"/></svg><span>Filters</span></button><button class="aptab" id="apTabAi" type="button" role="tab" aria-controls="apVerRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z"/><path d="M19 3v4M17 5h4"/></svg><span>AI slider</span></button><button class="aptab" id="apTabPaint" type="button" role="tab" aria-controls="apPaint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c.3-2.6 1.6-4 3.6-4 1.6 0 2.9 1.2 2.9 2.7C10.500 20.500 7 21 4 20z"/><path d="M10 15.500L18.500 4.500l1.800 1.400L12 17"/></svg><span>Brush</span></button><button class="aptab" id="apTabFill" type="button" role="tab" aria-controls="apFill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="13" height="11" stroke-dasharray="2.600 2.400"/><path d="M14 12l6.500 2.500-2.800 1 1.600 3.200-1.400.700-1.600-3.200-2.300 1.800z"/></svg><span>Select</span></button><button class="aptab" id="apTabAdjust" type="button" role="tab" aria-controls="apAdjust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 12h2M10 12h10M4 17h9M17 17h3"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Adjust</span></button></div>
@@ -3643,6 +3645,9 @@ function drawOff(){ const P = $('#aiPick'), cv = $('#apCanvas'); if (!P || !cv) 
    d.onUse(custom): she uses a page she changed by hand (custom.page: the version under it, custom.erased: how much of the page she rubbed back, in percent) */
 /* the house rule for changing a maker's work: told once, the first time she opens Personalise; she agrees to it where she signs her issue */
 /* 13 Dec: a real pop-up, once, the first time she opens Personalise (the small notice before it sat behind this screen and was never seen). She closes it with the button */
+/* 13 Dec: every tool says in a few words what it does, and whether it is AI. Only the AI slider is AI: the versions it shows were made with an AI model. Filters, Brush, Select and Adjust are the game's own effects, so their tag says "Not AI" */
+const BRUSH_SAYS = { line: 'Line: your line, as you draw it.', fine: 'Fine: a thin line.', bold: 'Bold: a thick line.', drops: 'Drops: separate drops along your line.', ribbon: 'Ribbon: a flat pen.', spikes: 'Spikes: your line with thorns.', chain: 'Chain: links along your line.', drip: 'Drip: your line, running down.' };
+const STYLE_SAYS = { chrome: 'Chrome: your line as liquid metal.', glass: 'Glass: your line as clear glass.', neon: 'Neon: your line as a glowing tube.' };
 function houseRule(){ if (window.GLITCH_RULE_TOLD) return; window.GLITCH_RULE_TOLD = true;
   const pop = el('div', 'rulepop'), box = el('div', 'rulebox'), ok = el('button', 'btn', 'Got it'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Zero tolerance'); ok.type = 'button';
   box.append(el('b', null, 'Zero tolerance'), el('p', null, 'We care about the makers’ work, so we have a zero tolerance policy. Ruin a page and your issue will not be printed.'), ok); pop.append(box); document.body.append(pop);
@@ -3687,7 +3692,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   const hang = $('#apHang'), inMag = MAG.includes(w.id) && w.page ? w.page : 0;
   const hs = aiMode ? d.vers.slice(1).map((src, i) => { const b = el('button', 'aph' + (inMag === i + 1 ? ' gone' : '')); b.type = 'button'; b.style.backgroundImage = `url("${src}")`; b.setAttribute('aria-label', `AI version ${i + 1} of ${N}${inMag === i + 1 ? ', in your magazine' : ''}`); b.append(el('i', null, String(i + 1))); b.onclick = () => { verR.value = (i + 1) * 100; verR.onchange(); }; return b; }) : [];
   /* AI ON A PART of the page (13 Dec), in the AI slider tool, under the slider: "Paint AI in" lets the version with the most AI show where she paints, "Rub AI out" lets the page as it was made show where she rubs. One tool, one job: the slider is for the whole page, these two for a part of it. Only with Personalise open */
-  let local = ''; const locEl = $('#apLocal') || (() => { const e = el('div', 'aplocal'); e.id = 'apLocal'; return e; })(), locIn = el('button', 'apopt', 'Paint AI in'), locOut = el('button', 'apopt', 'Rub AI out');
+  let local = '', tip = ''; const locEl = $('#apLocal') || (() => { const e = el('div', 'aplocal'); e.id = 'apLocal'; return e; })(), locIn = el('button', 'apopt', 'Paint AI in'), locOut = el('button', 'apopt', 'Rub AI out');
   [[locIn, 'in'], [locOut, 'out']].forEach(([b, k]) => { b.type = 'button'; b.onclick = () => { local = local === k ? '' : k; if (ready) settle(); window.glitchTrack(`${w.title}: AI on a part ${local || 'off'}`); sync(); }; }); locEl.replaceChildren(el('i', null, 'On a part'), locIn, locOut);
   hang.replaceChildren(...hs); hang.hidden = !aiMode; /* the slider through the versions and the versions themselves sit in the panel, under the tools; they show only in the AI tool */ $('#apTabs').after($('#apStage'), $('#apVerRow'), $('#apTicks'), locEl, hang, addsEl);
   /* the stops under the slider, as on the team's Print page: Orig. 1 2 ... A tap on one puts the slider there */
@@ -3699,7 +3704,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
     if (masked && ver > 0){ tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(mask, 0, 0); tg.globalCompositeOperation = 'source-in'; drawCrop(tg, ims[0], W, H); tg.globalCompositeOperation = 'source-over'; bg.drawImage(tmp, 0, 0); }
     if (amasked && lo < N){ tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(amask, 0, 0); tg.globalCompositeOperation = 'source-in'; drawCrop(tg, ims[N], W, H); tg.globalCompositeOperation = 'source-over'; bg.drawImage(tmp, 0, 0); } if (page) pageFx(style); else if (shopFx) pageFx(shopFx); fills.forEach(fillOne); /* 13 Dec: light, contrast and colour go on last, so they work on a page that has a filter or an effect too */ if (adjusted()) tone(); DRAW_PIC.delete(base); };
   const tool = (cls, name, icon, on) => { const b = el('button', 'apbrush ' + cls); b.type = 'button'; b.title = name; b.setAttribute('aria-label', name); b.innerHTML = `<svg viewBox="0 0 32 20" aria-hidden="true">${icon}</svg>`; b.onclick = on; return b; };
-  const brushes = DRAW_BRUSHES.map(s => ({ s, b: tool('', `Brush: ${s.name}`, s.icon, () => { brush = s.id; sync(); }) }));
+  const brushes = DRAW_BRUSHES.map(s => ({ s, b: tool('', `Brush: ${s.name}`, s.icon, () => { brush = s.id; tip = BRUSH_SAYS[s.id] || ''; sync(); }) }));
   const erB = tool('aperase', 'Eraser', '<path d="M13 16l-5-5 9-9 8 8-6 6z" stroke-width="1.8"/><path d="M11 9l8 8M5 17.5h22" stroke-width="1.8"/>', () => { if (brush !== 'erase') lastBrush = brush; brush = 'erase'; sync(); }); /* one eraser: where she rubs, her own lines go, and on a version with AI the AI goes too */
   /* three brushes, the two erasers and Undo sit in one row; two more brushes, Mirror and the Archive slider are behind More, so the panel stays calm. (Fine, Bold and Ribbon are not offered any more: the Size slider does that. Clear is gone: Undo takes lines back.) */
   /* the AI brush: where she paints, the Archive puts its AI (the version with the most AI). It is the first brush on a page that has versions */
@@ -3710,7 +3715,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   $('#apBrushes').replaceChildren(aiB, ...[...FIRST, ...SECOND].map(id => brushes.find(t => t.s.id === id)).filter(Boolean).map(t => t.b), erB); /* Undo works in every tool, so it sits with the tools */ $('#apTabs').append(undoB); $('#apBrushes2').replaceChildren(mirB);
   moreB.onclick = () => { open = !open; sync(); };
   /* the three looks, as small chips: the page itself shows what a look does */
-  const thumbs = DRAW_STYLES.map(s => { const b = el('button', 'apopt', s.name.replace('Liquid ', '')); b.type = 'button'; b.title = `Your lines in ${s.name.toLowerCase()}`; b.onclick = () => { if (style === s.id) return; style = s.id; if (!ready) return sync(); render('wipe'); }; return { s, b }; });
+  const thumbs = DRAW_STYLES.map(s => { const b = el('button', 'apopt', s.name.replace('Liquid ', '')); b.type = 'button'; b.title = `Your lines in ${s.name.toLowerCase()}`; b.onclick = () => { tip = STYLE_SAYS[s.id] || ''; if (style === s.id) return sync(); style = s.id; if (!ready) return sync(); render('wipe'); sync(); }; return { s, b }; });
   opts.replaceChildren(el('span', 'aplbl', 'Texture'), ...thumbs.map(t => t.b));
   /* FILTERS: every filter she has (the three of the house, and the ones she added in the shop), each shown on her own page. A tap puts it over the whole page; a tap on it again, or on None, takes it off */
   const fxRow = $('#apFxRow'); let fxFor = '';
@@ -3731,14 +3736,16 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
     erB.classList.toggle('on', brush === 'erase'); erB.setAttribute('aria-pressed', brush === 'erase'); cv.classList.toggle('erase', tab === 'paint' && brush === 'erase'); cv.classList.toggle('ring', tools && (tab === 'paint' || (tab === 'ai' && !!local))); ring();
     mirB.setAttribute('aria-pressed', mirror); mirB.textContent = mirror ? 'Mirror: on' : 'Mirror'; brushes.forEach(t => { const on = t.s.id === brush; t.b.classList.toggle('on', on); t.b.setAttribute('aria-pressed', on); });
     const pct = Math.round(ai * 100);
-    $('#apHow').textContent = tab === 'fill' ? (fmsg || (sel ? 'Now type a look for your box, or tap an idea.' : 'Type a look: colour, texture, pattern or warp. For one part only, drag a box first.'))
-      : tab === 'filters' ? (shopFx ? `${fxName(shopFx)} is on the whole page. Tap it again to take it off.` : 'Pick a filter for the whole page.')
-      : tab === 'ai' ? (local === 'in' ? 'Paint on the page: the most AI shows there.' : local === 'out' ? 'Rub on the page: the AI goes away there.' : 'Slide for less or more AI, or tap a stage.')
-      : tab === 'adjust' ? 'Change the light, the contrast and the colour of the page.'
+    const howT = tab === 'fill' ? (fmsg || (sel ? 'Now type a look for your box, or tap an idea.' : 'Select: type a look (colour, texture, pattern or warp). For one part only, drag a box first.'))
+      : tab === 'filters' ? (shopFx ? `${fxName(shopFx)} is on the whole page. Tap it again to take it off.` : 'Filters: one look over the whole page.')
+      : tab === 'ai' ? (local === 'in' ? 'Paint on the page: the most AI shows there.' : local === 'out' ? 'Rub on the page: the AI goes away there.' : (tools ? 'AI slider: less or more AI on the page.' : 'Slide for less or more AI, or tap a stage.'))
+      : tab === 'adjust' ? 'Adjust: the light, contrast and colour of the page.'
       : brush === 'erase' ? (aiMode && v > 0 ? 'Rub over your lines to take them away. The AI under them stays.' : 'Rub over your lines to take them away.')
       : brush === 'aibrush' ? (v >= N && !masked ? 'The page is on its last AI version already. Rub some off with the eraser, or choose less AI in the AI tool.' : 'Paint over a part of the page: the Archive puts its AI there.')
-      : !strokes.length ? 'Draw on the page: the Archive turns your line to liquid.'
-      : open ? (pct < 3 ? 'Only your hand, nothing added.' : pct <= 40 ? 'Your line, turned to liquid.' : 'The Archive is adding lines of its own.') : 'Keep drawing, or try another look.'; };
+      : tip ? tip
+      : !strokes.length ? 'Brush: draw on the page. Your line turns to liquid.'
+      : open ? (pct < 3 ? 'Only your line, nothing added.' : pct <= 40 ? 'Your line, turned to liquid.' : 'The Archive adds curls and copies of your line. Rules, not AI.') : 'Keep drawing, or try another look.';
+    { const how = $('#apHow'), isAi = tab === 'ai', key = (tools ? (isAi ? 'a' : 'n') : '-') + howT; if (how._k !== key){ how._k = key; how.replaceChildren(...(tools ? [el('span', 'aitag' + (isAi ? ' ai' : ''), isAi ? 'AI' : 'Not AI')] : []), document.createTextNode(howT)); } } };
   /* the picture coming up is in "next". After a new line the liquid grows along it; after another change the new picture wipes down behind a line of light */
   const settle = () => { cancelAnimationFrame(anim); if (next){ kg.drawImage(next, 0, 0); next = null; } g.shadowColor = 'transparent'; g.shadowBlur = 0; g.drawImage(keep, 0, 0); };
   const render = how => { if (!ready) return; settle(); const nx = document.createElement('canvas'); nx.width = W; nx.height = H; drawFilter(nx.getContext('2d'), W, H, base, strokes, style, { mirror, ai }); next = nx; sync(); if (!how || still) return settle();
@@ -3809,7 +3816,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   cv.onpointerdown = e => { if (!ready) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} settle(); ring(at(e));
     if (tab === 'fill'){ if (genT) return; const p = at(e); selA = { a: p, b: p }; sel = null; fmsg = ''; need = null; selShow(); return; }
     if (tab === 'ai' && local && panel.classList.contains('tools')){ snap(true); erasing = local === 'in' ? 4 : 5; lastP = null; wipe(e); return; }
-    /* the page is drawn on only with the Brush tool in hand */ if (tab !== 'paint') return;
+    /* the page is drawn on only with the Brush tool in hand */ if (tab !== 'paint') return; tip = '';
     if (brush === 'aibrush'){ snap(true); erasing = 4; lastP = null; wipe(e); return; }
     if (brush === 'erase'){ /* 13 Dec: the eraser takes only her own lines. The AI the slider put on the page stays; AI on a part of the page is set in the AI slider tool */ snap(false); erasing = true; lastP = null; wipe(e); return; }
     if (!panel.classList.contains('tools')) return; cur = [at(e)]; cur.b = brush; cur.s = seed++; cur.z = zs; };
@@ -3820,9 +3827,9 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   cv.onpointerup = cv.onpointercancel = e => { if (e && e.pointerType && e.pointerType !== 'mouse') ringOff();
     if (selA){ const b = selBox(selA.a, selA.b); selA = null; /* a box too small to mean anything is taken as a tap: the selection goes */ sel = b.w > 0.04 && b.h > 0.03 ? b : null; lastFill = null; selShow(); sync(); if (sel && matchMedia('(pointer:fine)').matches) askI.focus(); return; } if (erasing){ if (erasing === true) hist.pop(); erasing = false; render(); return; } if (!cur) return; snap(); strokes.push(cur); cur = null; if (strokes.length > 150) strokes.shift(); render('grow'); };
   $('#apUndo').onclick = () => { if (hist.length){ const h = hist.pop(); strokes.length = 0; strokes.push(...h.s); const ff = h.f && (h.f.length !== fills.length || h.f.some((x, i) => x !== fills[i])); if (ff){ fills.length = 0; fills.push(...h.f); if (!fills.includes(lastFill)) lastFill = null; } if (h.m){ mg.clearRect(0, 0, W, H); mg.drawImage(h.m, 0, 0); masked = h.was; } if (h.a){ ag.clearRect(0, 0, W, H); ag.drawImage(h.a, 0, 0); amasked = h.wasA; } if (h.m || ff) rebase(); } else strokes.pop(); render('wipe'); };
-  mirB.onclick = () => { mirror = !mirror; render('wipe'); };
+  mirB.onclick = () => { mirror = !mirror; tip = mirror ? 'Mirror: every line is copied to the other side.' : 'Mirror is off.'; render('wipe'); };
   /* while she slides the size, a ring in the middle of the page shows how big the brush or the eraser is now */
-  sizeR.oninput = () => { resize(); w.brushSize = +sizeR.value; if (!ready) return; settle(); const mid = !ringP || ringP.mid; ring(mid ? Object.assign([0.5, 0.5], { mid: true }) : null); }; sizeR.onchange = () => { if (!ready) return; settle(); if (ringP && ringP.mid){ clearTimeout(ringT); ringT = setTimeout(ringOff, 900); } };
+  sizeR.oninput = () => { resize(); w.brushSize = +sizeR.value; if (tip !== 'Size: how thick your line is.'){ tip = 'Size: how thick your line is.'; sync(); } if (!ready) return; settle(); const mid = !ringP || ringP.mid; ring(mid ? Object.assign([0.5, 0.5], { mid: true }) : null); }; sizeR.onchange = () => { if (!ready) return; settle(); if (ringP && ringP.mid){ clearTimeout(ringT); ringT = setTimeout(ringOff, 900); } };
   /* the two tabs, and the three sliders of Adjust: the page changes while she slides (a little coarser), and is worked out fine when she lets go */
   [['filters', '#apTabFx'], ['ai', '#apTabAi'], ['paint', '#apTabPaint'], ['adjust', '#apTabAdjust'], ['fill', '#apTabFill']].forEach(([k, q]) => { $(q).onclick = () => { if (tab === k) return; tab = k; if (ready) settle(); if (k === 'fill') sugs(); window.glitchTrack(`${w.title}: tool ${k}`); sync(); }; });
   const ADJ = [['l', '#apLight'], ['c', '#apContrast'], ['s', '#apColour']]; ADJ.forEach(([k, q]) => { const r = $(q); r.value = adj[k];
@@ -3831,7 +3838,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   /* while she holds this, the page shows as it was made, with nothing of hers and no AI on it */
   { const cb = $('#apCompare'), show = e => { if (!ready) return; if (e && e.preventDefault) e.preventDefault(); settle(); drawCrop(g, ims[0], W, H); }, hide = () => { if (!ready) return; g.drawImage(keep, 0, 0); };
     cb.onpointerdown = show; cb.onpointerup = cb.onpointerleave = cb.onpointercancel = cb.onblur = hide; cb.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) show(e); }; cb.onkeyup = hide; }
-  aiR.oninput = () => { ai = aiR.value / 100; if (!ready || !strokes.length) return; quick(); sync(); }; aiR.onchange = () => render();
+  aiR.oninput = () => { ai = aiR.value / 100; tip = ''; if (!ready || !strokes.length) return; quick(); sync(); }; aiR.onchange = () => render();
   /* the slider through the versions: sliding fades one version into the next; letting go rests on the nearest whole version. The arrow keys go one version at a time */
   verR.oninput = () => { ver = verR.value / 100; if (!ready) return; rebase(); quick(); sync(); };
   verR.onchange = () => { ver = Math.min(N, Math.round(verR.value / 100)); verR.value = ver * 100; slides++; if (!ready) return; rebase(); render(); };
