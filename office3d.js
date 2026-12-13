@@ -226,7 +226,7 @@ function updateSeated(dt){
   if (ZK > 0.001 && screenMesh){ const c = SCR.map(v => screenMesh.localToWorld(v.clone())), mid = c[0].clone().add(c[2]).multiplyScalar(0.5);
     const n = new V3().subVectors(c[1], c[0]).cross(new V3().subVectors(c[3], c[0])).normalize(); if (n.dot(new V3().subVectors(cpos, mid)) < 0) n.negate();
     const w = c[0].distanceTo(c[1]), h = c[0].distanceTo(c[3]), vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-    PK = damp(PK, PUSH ? 1 : 0, 1.5, dt); const dist = Math.max(w / 2 / Math.tan(hf), h / 2 / Math.tan(vf)) * 1.24 * (1 - 0.94 * PK * PK), e = ZK * ZK * (3 - 2 * ZK);
+    PK = damp(PK, PUSH ? 1 : 0, 1.5, dt); const dist = Math.max(w / 2 / Math.tan(hf), h / 2 / Math.tan(vf)) * (camera.aspect < 0.9 ? 1.03 /* a phone held upright: the monitor right up to the edges, every pixel counts */ : 1.24) * (1 - 0.94 * PK * PK), e = ZK * ZK * (3 - 2 * ZK);
     /* on the way in the camera swings up and out over her right shoulder, not through her head */
     const arc = Math.sin(Math.PI * Math.min(1, e * 1.15)), side = new V3(1, 0, 0).applyQuaternion(desk.quaternion);
     cpos.lerp(mid.clone().addScaledVector(n, dist), e).addScaledVector(side, arc * 0.55).add(new V3(0, arc * 0.42, 0)); clook.lerp(mid, e); }

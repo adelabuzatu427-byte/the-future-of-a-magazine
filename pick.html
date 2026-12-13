@@ -28,11 +28,16 @@ window.glitchTrack('open');
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
-<script type="module" src="office3d.js?v=38" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
+<script type="module" src="office3d.js?v=39" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
 <script type="module" src="planet3d.js?v=120"></script>
 <script src="layoutdesk.js?v=9"></script>
 <script type="module" src="hall3d.js?v=5"></script>
 <style>
+/* PHONE (13 Dec): on a phone the browser's own bars make the screen shorter than 100vh. --vh is 1% of the height that is really visible, so nothing is pushed under the bottom edge */
+:root{--vh:1vh}@supports (height:1dvh){:root{--vh:1dvh}}
+/* PHONE: an iPhone zooms the whole page in when a text box has letters under 16px, and the game then hangs half off the screen. So on touch screens every box is 16px */
+.kbd{font-style:normal}@media (pointer:coarse){.kbd{display:none}}
+@media (pointer:coarse){#pEmail,#pAge,#pBg,#aiPick #apAsk{font-size:16px!important}}
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
   --silver:#e6eaf0; --steel:#8a919e; --sline:rgba(230,234,240,.3); --sglow:rgba(230,234,240,.55); --spanel:linear-gradient(165deg,rgba(34,37,44,.94),rgba(9,10,13,.97));
@@ -61,7 +66,7 @@ h1,h2,h3{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:.02em;
 .wrap{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(6,5,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #desk,#choice,#revel{z-index:27}
 .card{width:min(100%,520px);display:grid;gap:16px;padding:26px 26px 24px;border-radius:8px;border:1px solid rgba(214,220,230,.3);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86));box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
-.card.wide{width:min(100%,960px);max-height:calc(100vh - 40px);overflow:auto}
+.card.wide{width:min(100%,960px);max-height:calc(calc(var(--vh)*100) - 40px);overflow:auto}
 .card .logo{height:clamp(60px,14vw,90px);width:auto;justify-self:start;filter:drop-shadow(0 0 18px rgba(143,240,255,.2))}
 .card h1{font-size:clamp(26px,5.5vw,40px)}
 #intro h1{font-size:clamp(18px,3.4vw,24px);letter-spacing:.06em;white-space:nowrap}
@@ -106,7 +111,7 @@ kbd{font-family:var(--mono);color:#eef1f5;background:rgba(255,255,255,.06);borde
 .slip.on{background:#e9eaec;color:#0b0c10;border-color:#e9eaec}.slip.was{border-style:dashed;color:var(--muted)}
 .truth{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.truth.ok{color:var(--ok)}.truth.no{color:var(--glitch)}
 /* her notebook: an old field journal, open flat. Leather binding, two parchment pages, a sketch of the case on the left, her handwriting on the right, ribbon bookmarks hanging off the bottom */
-.notebook{width:min(100%,980px);height:min(calc(100vh - 98px),660px);position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:12px 12px 14px 14px;padding:14px 16px 16px;margin-bottom:58px;background:radial-gradient(120% 90% at 50% 0%,#5a3f26,#2d1f12 70%);box-shadow:0 50px 100px rgba(0,0,0,.8),0 0 0 1px rgba(120,90,50,.55),inset 0 1px 0 rgba(255,220,170,.18),inset 0 -2px 0 rgba(0,0,0,.6)}
+.notebook{width:min(100%,980px);height:min(calc(calc(var(--vh)*100) - 98px),660px);position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:12px 12px 14px 14px;padding:14px 16px 16px;margin-bottom:58px;background:radial-gradient(120% 90% at 50% 0%,#5a3f26,#2d1f12 70%);box-shadow:0 50px 100px rgba(0,0,0,.8),0 0 0 1px rgba(120,90,50,.55),inset 0 1px 0 rgba(255,220,170,.18),inset 0 -2px 0 rgba(0,0,0,.6)}
 .notebook::before{content:"";position:absolute;left:50%;top:14px;bottom:16px;width:56px;margin-left:-28px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.5) 42%,rgba(0,0,0,.62) 50%,rgba(0,0,0,.5) 58%,transparent);z-index:2;pointer-events:none}
 .lpage,.page{position:relative;z-index:1;color:#3a2f1e;background:linear-gradient(180deg,#ecdfbd,#e2cfa3 55%,#d8c190);box-shadow:inset 0 0 70px rgba(90,60,20,.38),inset 0 0 0 1px rgba(80,55,20,.25),0 2px 0 rgba(0,0,0,.45)}
 .lpage::before,.page::before{content:"";position:absolute;inset:9px;border:1px solid rgba(90,60,20,.38);border-radius:5px;pointer-events:none;z-index:1}
@@ -141,7 +146,7 @@ kbd{font-family:var(--mono);color:#eef1f5;background:rgba(255,255,255,.06);borde
 .rib.on{transform:translateY(24px)}.rib:not([disabled]):hover{transform:translateY(16px)}
 .rib[disabled]{opacity:.4;cursor:default;filter:grayscale(.6)}
 .ribbons .sh{position:absolute;inset:0;pointer-events:none}
-@media(max-width:760px){.notebook{grid-template-columns:1fr;height:min(calc(100vh - 70px),900px)}.lpage{display:none}.notebook::before{display:none}.page{border-radius:9px}}
+@media(max-width:760px){.notebook{grid-template-columns:1fr;height:min(calc(calc(var(--vh)*100) - 70px),900px)}.lpage{display:none}.notebook::before{display:none}.page{border-radius:9px}}
 #paper::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .05 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #paper>*{position:relative;z-index:1}
 .page .eyebrow{color:#6b7891}.page .btn.ghost{color:#232a3b;border-color:rgba(35,42,59,.4)}
@@ -203,15 +208,15 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
 /* the wall of versions. One picture, large, in the middle; all seven stages around it as tilted tiles that drift with the pointer.
    A huge headline runs across the top and cuts through the picture. Pressing a tile glitches that version into the middle */
-#aiWall{position:fixed;inset:0;z-index:85;background:#06050c;color:var(--fg);font-family:var(--display);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2vh 2.5vw;padding:5vh 3vw 3vh;overflow:hidden;perspective:1100px;--mx:0;--my:0}
+#aiWall{position:fixed;inset:0;z-index:85;background:#06050c;color:var(--fg);font-family:var(--display);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:calc(var(--vh)*2) 2.5vw;padding:calc(var(--vh)*5) 3vw calc(var(--vh)*3);overflow:hidden;perspective:1100px;--mx:0;--my:0}
 #aiWall[hidden]{display:none}
-#aiWall .awhead{position:absolute;left:0;right:0;top:.5vh;text-align:center;font-weight:900;font-size:clamp(46px,13.2vw,220px);line-height:.86;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;color:#f1f3f8;mix-blend-mode:difference;pointer-events:none;z-index:4}
+#aiWall .awhead{position:absolute;left:0;right:0;top:calc(var(--vh)*.5);text-align:center;font-weight:900;font-size:clamp(46px,13.2vw,220px);line-height:.86;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;color:#f1f3f8;mix-blend-mode:difference;pointer-events:none;z-index:4}
 #aiWall .awmain{grid-column:2;grid-row:1;margin:0;position:relative;height:100%;aspect-ratio:3/4;max-width:54vw;justify-self:center;transform:translate3d(calc(var(--mx)*-6px),calc(var(--my)*-6px),0);transition:transform .25s ease-out}
 #aiWall .awmain img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;background:#15141f;box-shadow:0 30px 90px rgba(0,0,0,.7)}
 #aiWall .awnum{position:absolute;right:-.12em;bottom:-.18em;font-weight:900;font-size:clamp(60px,11vw,170px);line-height:.8;letter-spacing:-.05em;color:#8ff0ff;mix-blend-mode:difference;pointer-events:none}
 #aiWall .awmain.zap img{animation:awZap .42s steps(1,end)}
 @keyframes awZap{0%{clip-path:inset(0 0 62% 0);transform:translateX(-14px);filter:drop-shadow(10px 0 #ff4fc3) drop-shadow(-10px 0 #8ff0ff)}18%{clip-path:inset(28% 0 34% 0);transform:translateX(16px)}36%{clip-path:inset(58% 0 6% 0);transform:translateX(-8px);filter:drop-shadow(-8px 0 #ff4fc3) drop-shadow(8px 0 #8ff0ff)}54%{clip-path:inset(8% 0 48% 0);transform:translateX(6px)}72%{clip-path:inset(0);transform:translateX(-3px);filter:drop-shadow(4px 0 #ff4fc3) drop-shadow(-4px 0 #8ff0ff)}100%{clip-path:inset(0);transform:none;filter:none}}
-#aiWall .awcol{grid-row:1;display:grid;grid-template-columns:repeat(auto-fit,min(11vw,17vh));align-content:center;gap:2.6vh 1.6vw;padding-top:7vh;min-height:0;transform-style:preserve-3d}
+#aiWall .awcol{grid-row:1;display:grid;grid-template-columns:repeat(auto-fit,min(11vw,calc(var(--vh)*17)));align-content:center;gap:calc(var(--vh)*2.6) 1.6vw;padding-top:calc(var(--vh)*7);min-height:0;transform-style:preserve-3d}
 #aiWall .awcol.l{grid-column:1;justify-content:end}#aiWall .awcol.r{grid-column:3;justify-content:start}
 #aiWall .awt{--d:10;--rz:0deg;position:relative;aspect-ratio:3/4;border:0;padding:0;background:#15141f 50% 12%/cover no-repeat;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.6);transition:transform .25s ease-out,outline-color .2s,opacity .2s;outline:2px solid transparent;outline-offset:3px;opacity:.82}
 #aiWall .awcol.l .awt{transform:translate3d(calc(var(--mx)*var(--d)*1px),calc(var(--my)*var(--d)*1px),0) rotateY(26deg) rotateZ(var(--rz))}
@@ -284,7 +289,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 /* AI in this page, or not. A quiet, strict layout: a thin bar at the top and one at the bottom, one big picture in the middle going through the page's versions,
    giant type over its top and bottom, and the two words she chooses with beside it. At the far left and right hang small grey copies in slowly moving columns
    (left the page as it was made, right its versions with AI); they never come under the text. Only the version that is showing is in colour (pickAi) */
-#aiPick{position:fixed;inset:0;z-index:86;background:#08080b;color:#f4f4f2;font-family:var(--display);overflow:hidden;outline:none;--mx:0;--my:0;--bar:52px;--foot:64px;--ph:min(56vh,62vw);--pw:calc(var(--ph)*.75);--cy:47%;--fs:calc(var(--ph)*.27);--tz:15vw;--hair:rgba(244,244,242,.16);--cond:"Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif}
+#aiPick{position:fixed;inset:0;z-index:86;background:#08080b;color:#f4f4f2;font-family:var(--display);overflow:hidden;outline:none;--mx:0;--my:0;--bar:52px;--foot:64px;--ph:min(calc(var(--vh)*56),62vw);--pw:calc(var(--ph)*.75);--cy:47%;--fs:calc(var(--ph)*.27);--tz:15vw;--hair:rgba(244,244,242,.16);--cond:"Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif}
 #aiPick[hidden]{display:none}#aiPick.soft{animation:apSoft .45s ease both}@keyframes apSoft{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#aiPick.soft{animation:none}}
 /* the small copies: only in the outer strips, faded out towards the middle */
@@ -318,11 +323,11 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 @keyframes apLine{0%{top:0;opacity:1}92%{top:100%;opacity:1}100%{top:100%;opacity:0}}
 #aiPick.gono .apbig,#aiPick.goai .apbig{scale:1.03}
 /* the giant type: the first line starts left of the picture and runs over its top, the second ends right of it and runs over its bottom, both by the same amount. Where it crosses the picture it takes the opposite colour */
-#aiPick .aphead{position:absolute;left:50%;top:calc((var(--bar) + var(--cy) - var(--ph)/2 - 10px)/2);transform:translate(-50%,-50%);margin:0;font:400 min(6.5vh,10vw)/.9 var(--cond);text-transform:uppercase;white-space:nowrap;color:#f4f4f2;pointer-events:none}
+#aiPick .aphead{position:absolute;left:50%;top:calc((var(--bar) + var(--cy) - var(--ph)/2 - 10px)/2);transform:translate(-50%,-50%);margin:0;font:400 min(calc(var(--vh)*6.5),10vw)/.9 var(--cond);text-transform:uppercase;white-space:nowrap;color:#f4f4f2;pointer-events:none}
 /* the two words she chooses with, each with a small outlined label under it; both stand the same distance from the picture */
 #aiPick .apword{position:absolute;top:var(--cy);transform:translateY(-50%);background:none;border:0;padding:0;color:#f4f4f2;font-family:inherit;cursor:pointer;display:grid;gap:14px;transition:opacity .25s}
 #aiPick .apword.no{right:calc(50% + var(--pw)/2 + 3.2vw);justify-items:end;text-align:right}#aiPick .apword.ai{left:calc(50% + var(--pw)/2 + 3.2vw);justify-items:start;text-align:left}
-#aiPick .apword b{font:400 min(9vh,4.6vw)/.9 var(--cond);text-transform:uppercase;white-space:nowrap}
+#aiPick .apword b{font:400 min(calc(var(--vh)*9),4.6vw)/.9 var(--cond);text-transform:uppercase;white-space:nowrap}
 #aiPick .apword:disabled{opacity:.4;cursor:default}
 #aiPick .apword i{font-style:normal;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#f4f4f2;border:1px solid rgba(244,244,242,.42);border-radius:999px;padding:8px 14px;transition:background .2s,color .2s,border-color .2s}
 #aiPick .apword:hover i,#aiPick .apword:focus-visible i{background:#f4f4f2;border-color:#f4f4f2;color:#08080b}#aiPick .apword:focus-visible{outline:none}#aiPick .apword:focus-visible i{box-shadow:0 0 0 3px rgba(244,244,242,.3)}
@@ -335,7 +340,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #aiPick .apdrawbtn:hover,#aiPick .apdrawbtn:focus-visible{background:#8ff0ff;color:#08080b;outline:none}
 #aiPick.draw .aphead,#aiPick.draw .apword,#aiPick.draw .apdrawbtn,#aiPick.draw .apdots{display:none}#aiPick .apwall{transition:opacity .35s}#aiPick.draw .apwall{opacity:0;pointer-events:none}
 #aiPick .appanel{position:absolute;left:calc(50% + var(--pw)/2 + 4.5vw);top:var(--cy);transform:translateY(-50%);width:min(30vw,380px);display:grid;gap:12px}#aiPick .appanel[hidden]{display:none}
-#aiPick .appanel b{font:400 min(5vh,3vw)/.95 var(--cond);text-transform:uppercase}#aiPick .appanel p{margin:0;font-size:13px;line-height:1.45;color:#c9c9c4}
+#aiPick .appanel b{font:400 min(calc(var(--vh)*5),3vw)/.95 var(--cond);text-transform:uppercase}#aiPick .appanel p{margin:0;font-size:13px;line-height:1.45;color:#c9c9c4}
 /* the draw tools, kept calm: one row of brushes, one size slider, three looks as small chips. The rest (more brushes, the Archive slider, Mirror, Clear) sits behind More */
 #aiPick .apopts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}#aiPick .aplbl{margin-right:4px;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#b4b4ae}
 #aiPick .apopt{background:none;border:1px solid var(--hair);border-radius:999px;padding:8px 13px;color:#c9c9c4;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:color .2s,border-color .2s}
@@ -352,7 +357,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #aiPick .apask .btn{padding:9px 14px;white-space:nowrap}#aiPick .apsug .apopt{text-transform:none;letter-spacing:.02em;font-size:12px;padding:6px 10px}#aiPick .apfillacts{gap:4px 14px;flex-wrap:wrap}#aiPick .apfillacts .aplink{padding:4px 0}#aiPick #apShopBtn{margin-left:auto;color:#8ff0ff}
 #aiPick .apshopchip{border-style:dotted}
 #apShop{position:fixed;inset:0;z-index:97;background:rgba(8,8,11,.97);color:#f4f4f2;display:grid;justify-items:center;align-content:start;overflow:auto;padding:28px 24px;font-family:var(--display)}#apShop[hidden]{display:none}
-#apShop .shopin{width:min(100%,960px);display:grid;gap:18px}#apShop .shophead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#apShop .shophead b{font:400 min(6.5vh,9vw)/.95 "Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif;text-transform:uppercase}#apShop .shophead span{flex:1 1 260px;font-size:13px;line-height:1.45;color:#c9ccd4}
+#apShop .shopin{width:min(100%,960px);display:grid;gap:18px}#apShop .shophead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#apShop .shophead b{font:400 min(calc(var(--vh)*6.5),9vw)/.95 "Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif;text-transform:uppercase}#apShop .shophead span{flex:1 1 260px;font-size:13px;line-height:1.45;color:#c9ccd4}
 #apShop .shopgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}#apShop .shopcard{background:#111116;border:1px solid rgba(244,244,242,.16);border-radius:10px;padding:10px;display:grid;gap:6px;align-content:start;text-align:left}#apShop .shopcard.own{border-color:rgba(143,240,255,.55)}
 #apShop .shopcard canvas{width:100%;aspect-ratio:3/4;display:block;border-radius:6px;background:#15151a}#apShop .shopcard b{font:700 13px var(--display);letter-spacing:.06em;text-transform:uppercase}#apShop .shopcard span{font-size:12px;line-height:1.4;color:#b4b4ae;min-height:2.8em}
 #apShop .shoptag{font:600 10px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8ff0ff;font-style:normal}#apShop .shopbtns{display:flex;flex-wrap:wrap;gap:6px}
@@ -388,7 +393,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 @media(max-width:900px){#aiPick .apfxrow{flex-wrap:nowrap;overflow-x:auto;width:min(100%,420px);scrollbar-width:none;padding:2px;box-sizing:border-box}#aiPick .apfx{width:46px}#aiPick .apfx canvas,#aiPick .apfx .plus{width:46px;height:61px}
   #aiPick.draw #apHang{width:min(100%,420px);justify-content:center;gap:7px}#aiPick.draw #apHang .aph{max-width:40px}}
 #aiPick .appane{display:contents}#aiPick .appane[hidden]{display:none}#aiPick .apadj span{width:78px;text-align:left}#aiPick .apadjacts .aplink{padding:4px 8px 4px 0;margin-right:10px}#aiPick .aplink:disabled{opacity:.35;cursor:default}#aiPick .aplink[hidden]{display:none}
-@media(min-width:901px){#aiPick.draw .appanel{background:#111116;border:1px solid var(--hair);border-radius:10px;padding:18px 18px 16px;box-sizing:border-box;width:min(32vw,400px)}#aiPick.draw .appanel b{font-size:min(3.6vh,2.2vw)}}
+@media(min-width:901px){#aiPick.draw .appanel{background:#111116;border:1px solid var(--hair);border-radius:10px;padding:18px 18px 16px;box-sizing:border-box;width:min(32vw,400px)}#aiPick.draw .appanel b{font-size:min(calc(var(--vh)*3.6),2.2vw)}}
 #aiPick .apmore{display:grid;gap:10px;padding-top:11px;border-top:1px solid var(--hair);justify-items:start}#aiPick .apmore .apai{width:100%}#aiPick .apmore[hidden]{display:none}
 #aiPick .apacts{display:flex;flex-wrap:wrap;gap:8px}#aiPick .apacts .btn{padding:10px 13px;font-size:11px}#aiPick .apacts .btn:disabled{opacity:.35;cursor:default}#aiPick .apacts .btn[aria-pressed="true"],#aiPick .apbrushes .btn[aria-pressed="true"]{border-color:#8ff0ff;color:#8ff0ff}#aiPick .apbrushes .btn{padding:8px 12px;font-size:11px;margin-left:8px}#aiPick .apbrushes .btn:disabled{opacity:.35;cursor:default}
 /* Back and More are plain words, so Use this page is the one real button at the bottom */
@@ -402,10 +407,12 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 /* THE STAGES, shown the way the team's own Print page shows them (their idea, their words): the stage in big, n / 6, its name, the slider, and the stops Orig. 1 2 ... under it. The stops can be tapped */
 #aiPick .apstage{width:100%;display:grid;gap:6px}#aiPick .apstage[hidden],#aiPick .apticks[hidden]{display:none}
 #aiPick .apst-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-#aiPick .apst-big{font:400 clamp(30px,min(6vh,3.4vw),48px)/.95 var(--cond);text-transform:uppercase;color:#f4f4f2;white-space:nowrap}
+#aiPick .apst-big{font:400 clamp(30px,min(calc(var(--vh)*6),3.4vw),48px)/.95 var(--cond);text-transform:uppercase;color:#f4f4f2;white-space:nowrap}
 #aiPick .apst-cnt{font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;color:#f4f4f2;white-space:nowrap}#aiPick .apst-cnt i{font-style:normal;font-size:12px;letter-spacing:.08em;color:#8d8d88}
 #aiPick .apst-nm{font:700 14px/1.3 var(--display);color:#f4f4f2;min-height:2.6em}
 #aiPick .apver span{display:none}
+/* a brush material made with AI: a small AI mark on its button */
+#aiPick .apmat u{text-decoration:none;font:800 8.5px var(--display);letter-spacing:.1em;margin-left:6px;padding:1px 5px;border-radius:999px;background:#8ff0ff;color:#08080b;vertical-align:1px}
 #aiPick .apfx.aifx{position:relative}#aiPick .apfx.aifx::before{content:"AI";position:absolute;left:3px;top:3px;z-index:1;font:800 8.5px var(--display);letter-spacing:.06em;color:#08080b;background:#8ff0ff;border-radius:999px;padding:1px 5px}
 /* the small tag in front of each tool's help line: AI, or Not AI */
 .aitag{display:inline-block;font:800 9.5px var(--display);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-right:8px;border:1px solid rgba(244,244,242,.4);color:#d5d5d0;vertical-align:1px;white-space:nowrap}.aitag.ai{background:#8ff0ff;border-color:#8ff0ff;color:#08080b}
@@ -424,7 +431,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #aiPick .aplocal .apopt.on{border-color:#8ff0ff;color:#8ff0ff}#aiPick .aplocal .apopt:disabled{opacity:.35;cursor:default}
 #aiPick .apnext{padding:6px 9px;font-size:14px;line-height:1}
 /* on a narrow screen, with Personalise open, the six small versions under the slider are not shown: the stops under the slider do the same, and the room goes to the "On a part" buttons */
-@media(max-width:900px){#aiPick #apPanel.tools #apHang{display:none}html #aiPick.draw:has(#apPanel.tools #apStage:not([hidden])){--ph:max(120px,min(100vh - 490px,104vw))}}
+@media(max-width:900px){#aiPick #apPanel.tools #apHang{display:none}html #aiPick.draw:has(#apPanel.tools #apStage:not([hidden])){--ph:max(120px,min(calc(var(--vh)*100) - 490px,104vw))}}
 /* the house rule where she signs: smaller and quieter than the note above it */
 .prule{font-size:11.5px!important;line-height:1.45!important;opacity:.75;margin:2px 0 0}
 /* the page passport: three named rows and a number. Under a page of Your issue (dark), and in the white strip of a page of the order (print) */
@@ -484,12 +491,12 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #siteEdit .sebar b{letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:#8ff0ff}#siteEdit .sebar span{color:#c9ccd4}
 #siteEdit iframe{width:100%;height:100%;border:0;background:#0b0b0e}
 #magPeek{position:fixed;inset:0;z-index:95;background:rgba(8,8,11,.97);color:#f4f4f2;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;font-family:var(--display);text-align:center;outline:none;overflow:auto}
-#magPeek h2{margin:0;font:400 min(7vh,9vw)/.95 "Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif;text-transform:uppercase}#magPeek p{margin:0;font-size:13px;color:#c9ccd4}
+#magPeek h2{margin:0;font:400 min(calc(var(--vh)*7),9vw)/.95 "Anton","Impact","Haettenschweiler","Arial Narrow",sans-serif;text-transform:uppercase}#magPeek p{margin:0;font-size:13px;color:#c9ccd4}
 #magPeek .mprow{display:flex;flex-wrap:wrap;gap:min(1.6vw,20px);align-items:flex-start;justify-content:center;margin:10px 0 6px}#magPeek .mpcell{display:grid;gap:6px;justify-items:center;font-size:12px}
 #magPeek .mpcell b{letter-spacing:.14em;text-transform:uppercase;font-size:11px}#magPeek .mpcell span{color:#9aa0ab}
 /* six pages side by side on a wide screen, three to a row on a phone */
-#magPeek .mppage{position:relative;width:min(14vw,34vh);aspect-ratio:3/4;background:#15151a;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);display:grid;place-items:center;font:400 min(6vh,7vw) "Anton","Impact",sans-serif;color:rgba(244,244,242,.3)}
-@media (max-width:700px){#magPeek .mppage{width:min(27vw,20vh)}#magPeek .mprow{gap:8px}}
+#magPeek .mppage{position:relative;width:min(14vw,calc(var(--vh)*34));aspect-ratio:3/4;background:#15151a;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);display:grid;place-items:center;font:400 min(calc(var(--vh)*6),7vw) "Anton","Impact",sans-serif;color:rgba(244,244,242,.3)}
+@media (max-width:700px){#magPeek .mppage{width:min(27vw,calc(var(--vh)*20))}#magPeek .mprow{gap:8px}}
 #magPeek .mppage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 #magPeek .mppage.empty{background:none;box-shadow:none;border:1px dashed rgba(244,244,242,.35)}#magPeek .mppage.now{outline:1px dashed #8ff0ff;outline-offset:3px}#magPeek .mppage.now img{opacity:.5}
 #magPeek .mplogo{position:absolute;left:0;right:0;top:0;height:45%;background:url(art/glitch-logo.png) 50% 10%/84% auto no-repeat,linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.35) 55%,rgba(0,0,0,0))}
@@ -499,11 +506,11 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 /* the circle that shows how big the brush or the eraser is; it follows the mouse or the finger over the page */
 #aiPick .apring{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1.5px rgba(8,8,11,.65),inset 0 0 0 1.5px rgba(8,8,11,.4);transform:translate(-50%,-50%);pointer-events:none;z-index:3}#aiPick .apring[hidden]{display:none}
 #aiPick .apbrush.on,#aiPick .apbrush:hover:not(:disabled){color:#8ff0ff;border-color:#8ff0ff}#aiPick .apbrush:focus-visible{outline:2px solid #8ff0ff;outline-offset:2px}
-@media(max-width:900px){#aiPick .appanel{left:6vw;right:6vw;width:auto;top:auto;bottom:calc(var(--foot) + 1.5vh);transform:none;gap:8px;justify-items:center;text-align:center}#aiPick .appanel b{display:none}
+@media(max-width:900px){#aiPick .appanel{left:6vw;right:6vw;width:auto;top:auto;bottom:calc(var(--foot) + calc(var(--vh)*1.5));transform:none;gap:8px;justify-items:center;text-align:center}#aiPick .appanel b{display:none}
   #aiPick .aptabs{justify-content:center;width:min(100%,420px)}#aiPick .aptab{padding:5px 14px}#aiPick .apopts{justify-content:center}#aiPick .apmore{justify-items:center;width:min(100%,420px);gap:8px;padding-top:9px}#aiPick .apacts{justify-content:center}#aiPick .apbrushes{justify-content:center}#aiPick .apai{width:min(100%,420px)}#aiPick .apdrawbtn{left:50%;top:calc(var(--cy) + var(--ph)/2 + 20px);transform:translateX(-50%)}}
 /* narrow screens: one column of copies each side, and the two words sit under the picture with a hairline between them */
-@media(max-width:900px){#aiPick{--ph:min(44vh,64vw);--cy:40.5%;--tz:12vw}#aiPick .aphead{font-size:min(6.6vh,10vw)}#aiPick.draw{--ph:max(120px,min(100vh - 430px,104vw));--cy:calc(70px + var(--ph)/2)}#aiPick.draw:has(#apMore:not([hidden])){--ph:max(120px,min(100vh - 500px,104vw))}#aiPick.draw:has(#apPanel.tools #apStage:not([hidden])){--ph:max(120px,min(100vh - 524px,104vw))}#aiPick.draw:has(#apFx:not([hidden])){--ph:max(120px,min(100vh - 500px,104vw))}#aiPick.slide:has(#apPanel:not(.tools)){--ph:max(120px,min(42vh,64vw,100vh - 470px));--cy:max(calc(var(--bar) + 12px + var(--ph)/2),calc(50vh - 183px))}@media(max-width:480px){#aiPick.slide:has(#apPanel:not(.tools)){--ph:max(120px,min(36vh,64vw,100vh - 490px));--cy:calc(50vh - 183px)}#aiPick .apbrush{width:37px}}#aiPick .apcol.c2,#aiPick .apcol.c3{display:none}#aiPick .apcol.c1{left:-3vw;width:11vw}#aiPick .apcol.c4{right:-3vw;width:11vw}
-  #aiPick .apword{top:auto;bottom:calc(var(--foot) + 3.5vh);transform:none}#aiPick .apword b{font-size:min(7.5vh,10vw)}#aiPick .apword.no{right:calc(50% + 5vw)}#aiPick .apword.ai{left:calc(50% + 5vw)}
+@media(max-width:900px){#aiPick{--ph:min(calc(var(--vh)*44),64vw);--cy:40.5%;--tz:12vw}#aiPick .aphead{font-size:min(calc(var(--vh)*6.6),10vw)}#aiPick.draw{--ph:max(120px,min(calc(var(--vh)*100) - 430px,104vw));--cy:calc(70px + var(--ph)/2)}#aiPick.draw:has(#apMore:not([hidden])){--ph:max(120px,min(calc(var(--vh)*100) - 500px,104vw))}#aiPick.draw:has(#apPanel.tools #apStage:not([hidden])){--ph:max(120px,min(calc(var(--vh)*100) - 524px,104vw))}#aiPick.draw:has(#apFx:not([hidden])){--ph:max(120px,min(calc(var(--vh)*100) - 500px,104vw))}#aiPick.slide:has(#apPanel:not(.tools)){--ph:max(120px,min(calc(var(--vh)*42),64vw,calc(var(--vh)*100) - 470px));--cy:max(calc(var(--bar) + 12px + var(--ph)/2),calc(calc(var(--vh)*50) - 183px))}@media(max-width:480px){#aiPick.slide:has(#apPanel:not(.tools)){--ph:max(120px,min(calc(var(--vh)*36),64vw,calc(var(--vh)*100) - 490px));--cy:calc(calc(var(--vh)*50) - 183px)}#aiPick .apbrush{width:37px}}#aiPick .apcol.c2,#aiPick .apcol.c3{display:none}#aiPick .apcol.c1{left:-3vw;width:11vw}#aiPick .apcol.c4{right:-3vw;width:11vw}
+  #aiPick .apword{top:auto;bottom:calc(var(--foot) + calc(var(--vh)*3.5));transform:none}#aiPick .apword b{font-size:min(calc(var(--vh)*7.5),10vw)}#aiPick .apword.no{right:calc(50% + 5vw)}#aiPick .apword.ai{left:calc(50% + 5vw)}
   #aiPick .apword.ai::before{content:"";position:absolute;left:-5vw;top:0;bottom:0;width:1px;background:var(--hair)}#aiPick .apbar,#aiPick .apf{font-size:10px;letter-spacing:.12em;gap:10px}#aiPick .apdots span{width:14px}}
 @media(max-width:560px){#aiPick #apEye{display:none}#aiPick .apbar{grid-template-columns:1fr auto}#aiPick .apdots small{display:none}}
 @media(prefers-reduced-motion:reduce){#aiPick .apstrip{animation:none}#aiPick #apBigNext.in{animation:none;clip-path:inset(0)}#aiPick #apBigNext.in + .apline{animation:none}}
@@ -710,7 +717,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 .rechdr,.recrow.frow{display:grid;grid-template-columns:44px 1fr 132px 52px;gap:12px;align-items:center}.rechdr{padding:0 10px 4px;font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(230,234,240,.14)}
 .recrow.frow .recicon,.recrow.frow img{width:44px;height:44px}.recrow.frow .rectx span{font-size:11px;color:var(--muted)}.recrow.frow.seen .rectx b{color:#9fb2d8}.recmeta{font:400 11px var(--mono);color:var(--muted);white-space:nowrap}.recfoot{margin:2px 0 0;font-size:11px;color:var(--muted)}
 .docwrap{display:grid;gap:10px}.docbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.docback{font:inherit;font-size:12px;color:var(--fg);background:rgba(230,234,240,.06);border:1px solid rgba(230,234,240,.25);border-radius:4px;padding:6px 10px;cursor:pointer}.docmeta{font:400 10.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
-.docv{background:#f3f0e8;color:#1c1d22;border-radius:3px;padding:18px 20px;max-height:56vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}.docv pre{margin:0;font:12.5px/1.65 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}
+.docv{background:#f3f0e8;color:#1c1d22;border-radius:3px;padding:18px 20px;max-height:calc(var(--vh)*56);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}.docv pre{margin:0;font:12.5px/1.65 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}
 .docv.eml{font:14px/1.6 Georgia,serif}.docv.eml p{margin:0 0 12px;white-space:pre-line}.emlh{border-bottom:1px solid #c9c4b6;margin-bottom:14px;padding-bottom:10px;font:12px/1.7 var(--display)}.emlr{display:grid;grid-template-columns:62px 1fr;gap:8px}.emlr span{color:#77736a}.emlr b{font-weight:600}
 .docv table{border-collapse:collapse;width:100%;font:12px/1.4 ui-monospace,Consolas,Menlo,monospace}.docv th,.docv td{border:1px solid #c9c4b6;padding:5px 8px;text-align:left}.docv th{background:#e4dfd2;font-weight:700}
 .docforged{margin-top:14px;padding:8px 10px;border:2px solid #b4343a;color:#b4343a;font:700 12px var(--display);letter-spacing:.06em;border-radius:3px}
@@ -731,7 +738,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 @media(max-width:600px){.mstats{grid-template-columns:repeat(2,1fr)}.msect{grid-template-columns:repeat(16,1fr)}}
 .memrow b{color:#9fe9f5;font:700 14px var(--display);letter-spacing:.03em;animation:memflick 3.2s steps(1) infinite}.memrow span{color:#c7d0dc;font:500 13px/1.5 var(--display)}
 /* a real process file shows its picture */
-.fragimg{display:block;max-width:100%;max-height:52vh;margin:0 auto;object-fit:contain;background:#fff;border-radius:4px;border:1px solid rgba(230,234,240,.25)}
+.fragimg{display:block;max-width:100%;max-height:calc(var(--vh)*52);margin:0 auto;object-fit:contain;background:#fff;border-radius:4px;border:1px solid rgba(230,234,240,.25)}
 /* a file the Archive lost: a flickering half-memory of it, some letters gone */
 .plate.memfrag .nm{color:#9fe9f5;letter-spacing:.04em;animation:memflick 3.2s steps(1) infinite}.plate.memfrag .meta{color:rgba(143,240,255,.55)}
 .plate.memfrag .ico{opacity:.55;filter:drop-shadow(0 0 6px rgba(143,240,255,.5))}
@@ -769,13 +776,13 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #pip:disabled{opacity:.4;cursor:default}
 /* file viewer: a window over the space */
 #viewer{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(5,6,9,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#viewer .win{width:min(100%,640px);max-height:calc(100vh - 40px);overflow:auto;display:grid;gap:12px;padding:16px 18px 18px;border-radius:6px;border:1px solid var(--sline);background:var(--spanel);box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+#viewer .win{width:min(100%,640px);max-height:calc(calc(var(--vh)*100) - 40px);overflow:auto;display:grid;gap:12px;padding:16px 18px 18px;border-radius:6px;border:1px solid var(--sline);background:var(--spanel);box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35)}
 #viewer .bar{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--steel)}
 #viewer .bar button{background:none;border:1px solid var(--sline);border-radius:3px;color:var(--silver);font-family:var(--mono);font-size:11px;padding:4px 9px}
-#viewer img{width:100%;max-height:56vh;object-fit:contain;border-radius:4px;background:#111318}
+#viewer img{width:100%;max-height:calc(var(--vh)*56);object-fit:contain;border-radius:4px;background:#111318}
 /* the examination: the picture under a lens. Marks hide in it; the lens finds them */
 .exam{position:relative;justify-self:center;max-width:100%;border-radius:4px;overflow:hidden;background:#0b0c10;cursor:none;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 0 0 1px rgba(230,234,240,.25),0 20px 40px rgba(0,0,0,.5)}
-.exam img{display:block;width:auto;max-width:100%;max-height:54vh;height:auto;border-radius:0;filter:saturate(.85)}
+.exam img{display:block;width:auto;max-width:100%;max-height:calc(var(--vh)*54);height:auto;border-radius:0;filter:saturate(.85)}
 .exam .lens{position:absolute;left:-999px;top:-999px;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:2px solid rgba(230,234,240,.9);box-shadow:0 0 0 4px rgba(0,0,0,.55),0 24px 40px rgba(0,0,0,.6),inset 0 0 34px rgba(255,255,255,.14);background-repeat:no-repeat;background-color:#000;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 .exam .lens::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 42%,transparent 58%,rgba(255,255,255,.12));mix-blend-mode:screen}
 .exam .lens::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid rgba(230,234,240,.7)}
@@ -840,7 +847,7 @@ body.grab #repBtn,body.grab #nbTab{display:none!important}
 #paper .pclose{position:absolute;z-index:3;right:12px;top:10px;background:none;border:1px solid rgba(35,42,59,.4);border-radius:3px;color:#232a3b;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;display:none}
 body.paper #viewer{padding-right:calc(min(420px,42vw) + 20px)}
 /* the notebook: the question page on its own, in the middle, with a tab per look */
-body.nbq #paper{display:block;left:50%;right:auto;top:3vh;bottom:3vh;width:min(560px,94vw);transform:translateX(-50%);border-radius:4px;z-index:40;box-shadow:0 0 0 100vmax rgba(5,6,9,.6),0 30px 70px rgba(0,0,0,.6)}body.nbq #paper .pclose{display:block}
+body.nbq #paper{display:block;left:50%;right:auto;top:calc(var(--vh)*3);bottom:calc(var(--vh)*3);width:min(560px,94vw);transform:translateX(-50%);border-radius:4px;z-index:40;box-shadow:0 0 0 100vmax rgba(5,6,9,.6),0 30px 70px rgba(0,0,0,.6)}body.nbq #paper .pclose{display:block}
 #paper .qtabs{display:flex;gap:8px;margin:2px 60px 10px 0;flex-wrap:wrap}#paper .qtab{position:relative;width:46px;height:56px;padding:0;border:1px solid rgba(35,42,59,.3);border-radius:3px;background:#fff;cursor:pointer;overflow:hidden;opacity:.65}#paper .qtab img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}#paper .qtab span{position:absolute;right:2px;bottom:2px;min-width:14px;padding:0 3px;background:#232a3b;color:#fff;font:700 9px/14px var(--mono);border-radius:2px}#paper .qtab.on{opacity:1;outline:2px solid #232a3b;outline-offset:1px}#paper .qtab.done span{background:#2f7a52}
 /* inside the Archive the picture tears now and then, and whenever she walks through a bad sector */
 #planetCanvas.tear{filter:contrast(1.7) brightness(1.3) grayscale(.6);transform:translateX(var(--gx,8px)) skewX(-1.5deg);clip-path:polygon(0 0,100% 0,100% 38%,96% 38%,96% 45%,100% 45%,100% 100%,0 100%,0 72%,4% 72%,4% 63%,0 63%)}
@@ -864,11 +871,11 @@ body.paper #inspect{right:min(420px,42vw)}
 /* Deconstruct: the garment on top, its flat pieces laid out underneath it, and one question */
 #inspect .tool[data-k=pattern] span{font-size:7.8px;letter-spacing:0}
 #inspect .stage.withpat{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow-y:auto;overflow-x:hidden}
-#inspect .stage.withpat .pic>img{max-height:calc(100vh - 150px - 230px)}
+#inspect .stage.withpat .pic>img{max-height:calc(calc(var(--vh)*100) - 150px - 230px)}
 .pslide{position:relative;width:min(680px,100%);max-width:100%;box-sizing:border-box;flex:none;display:grid;grid-template-columns:minmax(0,44%) 1fr;grid-template-areas:"eb eb" "img hint" "img q" "img opts";align-items:start;gap:6px 14px;padding:12px 14px;border-radius:6px;background:rgba(10,11,15,.92);border:1px solid rgba(230,234,240,.18);box-shadow:0 20px 40px rgba(0,0,0,.5);font-family:var(--display);color:var(--fg);z-index:12;cursor:default}.pslide[hidden]{display:none}
 .pslide .eyebrow{grid-area:eb}.pslide img{grid-area:img;width:100%;max-height:150px;object-fit:contain;border-radius:3px;border:1px solid rgba(230,234,240,.25);background:#ccc}.pslide .hint{grid-area:hint;font:500 11px/1.45 var(--display);color:var(--muted)}.pslide .q{grid-area:q;font:700 12px var(--display);letter-spacing:.04em}
 .pslide .opts{grid-area:opts;display:grid;grid-template-columns:1fr 1fr;gap:5px}.pslide .opts button{text-align:left;padding:6px 8px;border-radius:3px;border:1px solid rgba(230,234,240,.25);background:transparent;color:var(--fg);font:600 11px var(--display);cursor:pointer}.pslide .opts button:hover{border-color:rgba(230,234,240,.6)}.pslide .opts button.on{background:#eef1f6;color:#0b0c10;border-color:#eef1f6}
-@media(max-width:700px){#inspect .stage.withpat .pic>img{max-height:calc(100vh - 250px - 200px)}.pslide{gap:5px 10px;padding:10px;grid-template-areas:"eb eb" "img q" "img opts"}.pslide .hint{display:none}.pslide img{max-height:120px}.pslide .opts button{padding:5px 6px;font-size:10.5px}}
+@media(max-width:700px){#inspect .stage.withpat .pic>img{max-height:calc(calc(var(--vh)*100) - 250px - 200px)}.pslide{gap:5px 10px;padding:10px;grid-template-areas:"eb eb" "img q" "img opts"}.pslide .hint{display:none}.pslide img{max-height:120px}.pslide .opts button{padding:5px 6px;font-size:10.5px}}
 .hslide[hidden]{display:none}.hslide .hd{display:flex;align-items:center;gap:10px}.hslide .lv{font:900 32px/1 var(--display)}.hslide .ln{display:grid;font:600 12px/1.3 var(--display)}.hslide .me{font:700 9px var(--display);font-style:normal;color:var(--ice);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
 .hslide input[type=range]{width:100%;accent-color:#eef1f6;cursor:pointer}.hslide .ticks{display:flex;justify-content:space-between;font:600 10px var(--display);color:var(--muted);margin-top:-6px}
 .hslide .fav{font:700 10.5px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:9px;border-radius:4px;border:1px solid #eef1f6;background:transparent;color:#eef1f6;cursor:pointer}.hslide .fav.on{background:#eef1f6;color:#0b0c10}
@@ -905,7 +912,7 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.on{border-color:var(--ice);color:var(--fg);box-shadow:0 0 18px rgba(143,240,255,.22),inset 0 0 14px rgba(143,240,255,.1)}#inspect .tool.on svg{color:var(--ice)}
 #inspect .stage{position:relative;display:grid;place-items:center;overflow:hidden;padding:16px}
 #inspect .pic{position:relative;cursor:none;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px rgba(230,234,240,.25),0 30px 70px rgba(0,0,0,.7)}
-#inspect .pic>img{display:block;max-width:100%;max-height:calc(100vh - 150px);width:auto;height:auto;filter:saturate(.92)}
+#inspect .pic>img{display:block;max-width:100%;max-height:calc(calc(var(--vh)*100) - 150px);width:auto;height:auto;filter:saturate(.92)}
 #inspect .scope{position:absolute;left:-999px;top:-999px;width:var(--D,220px);height:var(--D,220px);margin:calc(var(--D,220px) / -2) 0 0 calc(var(--D,220px) / -2);border-radius:50%;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3;background:#000;box-shadow:0 0 0 2px rgba(230,234,240,.85),0 0 0 7px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.7)}
 #inspect .pic.on .scope{opacity:1}
 #inspect .scope .sin{position:absolute;left:0;top:0}#inspect .scope .sin img{position:absolute;inset:0;width:100%;height:100%}
@@ -962,7 +969,7 @@ body.paper #inspect{right:min(420px,42vw)}
 /* no ready-made marks: no mark list and no mark counter in the scope */
 #iMarks,#iCount{display:none!important}
 #iMarks{gap:8px;flex-wrap:wrap;margin-left:auto}#iMarks span{font:600 12px/1.1 var(--display);color:#ff8080;border:1px solid rgba(255,90,90,.35);border-radius:3px;padding:4px 8px}#iMarks span.fake{color:var(--muted);border-color:rgba(230,234,240,.2);text-decoration:line-through}#iMarks span.real{color:#7dffc2;border-color:rgba(76,240,165,.4)}
-@media(max-width:700px){body.paper #inspect{right:0}#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px}#inspect .tool{width:68px;padding:6px 2px}#inspect .tool small{display:none}#inspect .pic>img{max-height:calc(100vh - 250px)}}
+@media(max-width:700px){body.paper #inspect{right:0}#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px}#inspect .tool{width:68px;padding:6px 2px}#inspect .tool small{display:none}#inspect .pic>img{max-height:calc(calc(var(--vh)*100) - 250px)}}
 body.paper #pip{right:calc(min(420px,42vw) + 18px)}
 body.paper #lumi{left:calc((100% - min(420px,42vw)) / 2)}
 body.paper #world.over{padding-right:min(420px,42vw)}
@@ -1053,6 +1060,8 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #app .err.msg .ef{padding:0 20px 18px}#app .err .ef .okb{padding:9px 34px;font-size:14px;letter-spacing:.14em;background:#ff3b4a;color:#1a0507;font-weight:700;border-color:#ff3b4a;animation:okpulse 1.1s ease-in-out infinite}#app .err .ef .okb.down{animation:none;background:#fff;transform:translateY(1px)}
 @keyframes okpulse{50%{box-shadow:0 0 0 6px rgba(255,59,74,.28),0 0 26px rgba(255,59,74,.7)}}
 #app .err.msg{width:560px;animation:msgin .35s cubic-bezier(.2,.9,.3,1.2)}@keyframes msgin{0%{transform:translate(-50%,-46%) scale(.92);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}#app .err.msg .eb{white-space:pre-line;font-size:15px;line-height:1.65;color:#ffe3e6;padding:18px 20px 22px;min-height:230px}
+/* PHONE (13 Dec): held upright, the monitor is only as wide as the phone. So the Archive's message fills the whole monitor there, in letters big enough to read, with an OK big enough to tap */
+@media (max-aspect-ratio:9/10){#app .err.msg{width:1104px}#app .err.msg .eh{font-size:26px;padding:12px 24px}#app .err.msg .eb{font-size:40px;line-height:1.4;padding:16px 28px 12px;min-height:470px}#app .err.msg .ef{padding:0 28px 16px}#app .err.msg .ef .okb{font-size:34px;padding:12px 90px}}
 #app.lost .art,#app.lost #pgs>*,#app.lost .page .art img{background-image:none!important;background-color:#d8d8dc!important;background-image:repeating-linear-gradient(45deg,transparent 0 10px,rgba(0,0,0,.06) 10px 20px)!important}#app.lost .art::after{content:"image missing";position:absolute;inset:0;display:grid;place-items:center;font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#b4343a}#app.lost .art img{opacity:0}
 #app .err .ef{display:flex;justify-content:flex-end;gap:8px;padding:0 14px 12px}#app .err .ef span{padding:5px 14px;border:1px solid #ff3b4a;border-radius:2px;font-size:11px;color:#ffd7db}#app .err .ef span:first-child{background:#ff3b4a;color:#1a0507;font-weight:700}
 @keyframes shake{10%,90%{transform:translate(-50%,-50%) translate3d(-1px,0,0)}20%,80%{transform:translate(-50%,-50%) translate3d(2px,0,0)}30%,50%,70%{transform:translate(-50%,-50%) translate3d(-4px,0,0)}40%,60%{transform:translate(-50%,-50%) translate3d(4px,0,0)}}
@@ -1066,7 +1075,7 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #office .window i{position:absolute;bottom:0;background:#0a0814;border-top:1px solid rgba(255,255,255,.08)}
 #office .window i::after{content:"";position:absolute;inset:6px 4px;background:repeating-linear-gradient(0deg,rgba(255,224,170,.35) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.6) 5px 7px)}
 #office .desk{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,#2a2232,#141019);border-top:2px solid #4a3f58}
-#office .monitor{position:absolute;left:38%;bottom:34%;width:min(520px,52vw);height:min(320px,40vh);transform:translateX(-50%);border-radius:10px;border:3px solid #2e2a3a;background:#0b0a16;box-shadow:0 0 60px rgba(143,240,255,.25),0 0 120px rgba(255,79,195,.12)}
+#office .monitor{position:absolute;left:38%;bottom:34%;width:min(520px,52vw);height:min(320px,calc(var(--vh)*40));transform:translateX(-50%);border-radius:10px;border:3px solid #2e2a3a;background:#0b0a16;box-shadow:0 0 60px rgba(143,240,255,.25),0 0 120px rgba(255,79,195,.12)}
 #office .monitor::after{content:"";position:absolute;left:50%;bottom:-26px;width:90px;height:24px;transform:translateX(-50%);background:#2e2a3a;border-radius:0 0 8px 8px}
 #office .screen{position:absolute;inset:8px;border-radius:6px;background:linear-gradient(180deg,#0e0d1c,#07060f);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;overflow:hidden}
 #office .screen img{width:100%;height:100%;object-fit:cover;border-radius:2px;opacity:.75;filter:saturate(.8)}
@@ -1110,7 +1119,7 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #planet .hint3{bottom:22px}#planet .deskgo{bottom:62px}#planet:has(#actBtn:not([hidden])) #compass{bottom:106px}/* on touch the Go to label moves up to clear the Step in button */
 #world.over{grid-template-columns:1fr;background:rgba(7,8,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#world.over #tree{display:none}
 /* in 2090 she looks into a frame the way you look into a computer: a monitor, one window, a few files on a plain desktop */
-#world.over{--pt:7vh;--pl:7vw;--pr:7vw;--pb:13vh;padding:var(--pt) var(--pr) var(--pb) var(--pl);grid-template-rows:auto 1fr;background:radial-gradient(90% 80% at 50% 45%,rgba(20,24,34,.7),rgba(3,4,6,.92))}
+#world.over{--pt:calc(var(--vh)*7);--pl:7vw;--pr:7vw;--pb:calc(var(--vh)*13);padding:var(--pt) var(--pr) var(--pb) var(--pl);grid-template-rows:auto 1fr;background:radial-gradient(90% 80% at 50% 45%,rgba(20,24,34,.7),rgba(3,4,6,.92))}
 body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
 #world.over::before{content:"";position:absolute;z-index:-1;inset:calc(var(--pt) - 18px) calc(var(--pr) - 18px) calc(var(--pb) - 34px) calc(var(--pl) - 18px);border-radius:16px;background:linear-gradient(180deg,#2a2d35,#121318 60%,#1b1d23);box-shadow:0 50px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.05)}
 #world.over::after{content:"ARCHIVE · MEMORY";position:absolute;z-index:-1;top:calc(100% - var(--pb) + 8px);left:calc(var(--pl) + (100% - var(--pl) - var(--pr)) / 2);transform:translateX(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.4em;color:rgba(230,234,240,.35);padding-top:2px}
@@ -1231,7 +1240,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div id="wayMarks" aria-hidden="true" hidden></div>
   <!-- when every page is in her magazine: one big button, so she knows what comes next -->
   <button id="magDone" type="button" hidden><span>All 6 pages are in</span><b>Open my magazine ▶</b></button>
-  <button id="callTab" type="button" title="Ask the Archive for help (Q)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2.5" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Help · Q</span></button>
+  <button id="callTab" type="button" title="Ask the Archive for help (Q)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2.5" y="13" width="5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="5" height="7" rx="2" fill="currentColor"/></svg><span>Help<i class="kbd"> · Q</i></span></button>
   <div id="callRing" hidden></div>
   <div id="compass" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="compassArrow" d="M12 3 L17 16 L12 13 L7 16 Z" fill="currentColor"/></svg><span id="compassText"></span></div>
   <div class="hint3" id="planetHint">WASD walk · Shift run · Space jump · drag look</div>
@@ -2030,7 +2039,7 @@ $('#roseAv').innerHTML = roseSVG(); $('#pipAv').innerHTML = pipSVG();
 /* ---------- the office: the story before the dream ---------- */
 const OFFICE_LINES = ['Issue 08 goes out tomorrow. Last checks. My name’s on it.', `${WORKS[1].title}, page seven. ${MAKER_TXT[WORKS[1].maker]}. Placed.`, 'What… what is this?', 'The labels moved. Two are blank. ARCHIVE did it, on its own.', 'A wrong label ruins an artist. Or it’s fraud, under my name.', '“Go into your memory and find it.”', 'My memory? I’ve seen these pictures every day for a month…', 'The folders are locked till morning. There’s nothing else.', 'Okay. Eyes closed. Take me in.'];
 /* the Archive's red message, typed out on her screen while the camera is in close */
-const MEM_MSG = window.GLITCH_MODE !== 'hall' ? 'ERROR: issue_08 not found.\nThe glitch took every page off the drive.\nIt prints tonight.\n\nBut I still have them, in my memory.\nCome inside. We’ll make the issue again.\nYour way, this time.' : 'Something went wrong.\nThe authors got mixed: I can’t tell who made what any more.\nAnd some of the images are gone from the drive.\n\nBut I still have them, in my memory.\nCome inside it, and you can check them there.\n\nPress OK.';
+const MEM_MSG = window.GLITCH_MODE !== 'hall' ? 'ERROR: issue_08 not found.\nThere has been a glitch. Every page is gone.\nIt prints tonight.\n\nBut I still have them, in my memory.\nCome inside. We’ll make the issue again.\nYour way, this time.' : 'Something went wrong.\nThe authors got mixed: I can’t tell who made what any more.\nAnd some of the images are gone from the drive.\n\nBut I still have them, in my memory.\nCome inside it, and you can check them there.\n\nPress OK.';
 function archiveMessage(done){ const e = $('#appErr'), b = $('#appErrBody'); e.querySelector('.eh').textContent = '⚠ ERROR'; e.querySelector('.ef').hidden = true; e.classList.add('msg'); b.textContent = '';
   let i = 0; const iv = setInterval(() => { if (OFFICE_OFF){ clearInterval(iv); return; } i += 4; b.textContent = MEM_MSG.slice(0, i) + (i < MEM_MSG.length ? '▌' : '');
     /* typed out: an OK button, and it waits. A click anywhere on the screen, or Enter, presses it */
@@ -2142,9 +2151,9 @@ const STAGE_INFO = {
   'visage': { credits: [['Photographer', 'Luca Stepanovic'], ['Model', 'Pavla Predovic'], ['Make-up artist', 'Marija Stosic']], adds: [['A warm, even skin tone', 'Chrome curls at the temples and under the eyes'], ['A chrome ornament on the forehead', 'A metal line down the chin and neck', 'Chrome running down the cheeks'], ['Chrome filigree across the whole face', 'A collar of chrome'], ['The white wall becomes a dark gradient', 'See-through glass ribbons', 'A heavier chrome headpiece'], ['New make-up and groomed brows', 'A nose ring and ear jewellery', 'Flares of light on the chrome'], ['A black lace pattern on skin', 'Hanging chains and glowing rods', 'A see-through garment']] },
   'drip-2': { credits: [['AI creative director', 'Ihssane Azzouzi']], adds: [['Chrome strokes on the forehead and cheek', 'A chrome line on the high collar'], ['Filigree across the temple and cheek', 'Vines over the collar and shoulders'], ['Tendrils rise above the head', 'Chrome across the neck and shoulders'], ['A net of fine chrome veins', 'A crown of chrome tendrils'], ['Chrome armour on the neck and chest', 'Bright glints and a glass ring on the ear'], ['A lilac background with glass bubbles', 'Dense glassy chrome over everything']] },
   /* the three dress designs: the team's own 3D designs. Their designers' names are not in the game yet, so the credit says who they are, not their names */
-  'dress-1': { credits: [['Designer', 'Quinn']], adds: [['The train gets longer and lies on the floor'], ['The straps become a halter neck', 'Seams drawn down the bodice'], ['A richer pattern on the fabric'], ['Flowers with pearls all over the dress', 'Long gloves'], ['Back to the first dress', 'Long hair in a braid'], ['Back to the first dress', 'A new room with soft drapes behind her']] },
-  'dress-2': { credits: [['Designer', 'Quinn']], adds: [['The blue fabric becomes a plum floral print'], ['Her hair grows into long waves'], ['Silver jewellery is added'], ['The print turns into a wine-red abstract'], ['Her hair is straight and half up'], ['Pearls and a cuff are added']] },
-  'dress-3': { credits: [['Designer', 'Quinn']], adds: [['The top becomes a corset'], ['The skirt becomes a pencil skirt'], ['Heels that tie at the ankle'], ['Knee-high boots'], ['The top becomes a halter'], ['The skirt becomes a long mermaid skirt']] } };
+  'dress-1': { credits: [['Designer', 'Quynh Pham']], adds: [['The train gets longer and lies on the floor'], ['The straps become a halter neck', 'Seams drawn down the bodice'], ['A richer pattern on the fabric'], ['Flowers with pearls all over the dress', 'Long gloves'], ['Back to the first dress', 'Long hair in a braid'], ['Back to the first dress', 'A new room with soft drapes behind her']] },
+  'dress-2': { credits: [['Designer', 'Quynh Pham']], adds: [['The blue fabric becomes a plum floral print'], ['Her hair grows into long waves'], ['Silver jewellery is added'], ['The print turns into a wine-red abstract'], ['Her hair is straight and half up'], ['Pearls and a cuff are added']] },
+  'dress-3': { credits: [['Designer', 'Quynh Pham']], adds: [['The top becomes a corset'], ['The skirt becomes a pencil skirt'], ['Heels that tie at the ankle'], ['Knee-high boots'], ['The top becomes a halter'], ['The skirt becomes a long mermaid skirt']] } };
 /* every page's seven pictures, the original first, then the six versions with more and more AI */
 const STAGE_LOCAL = Object.fromEntries(Object.entries(STAGE_LOOK).map(([id, look]) => [id, STAGE_FILES.map(f => `${STAGE_BASE}${look}/${f}.jpg`)]));
 const stageSrc = (w, n) => STAGE_LOOK[w.id] ? `${STAGE_BASE}${STAGE_LOOK[w.id]}/${STAGE_FILES[n]}.jpg` : w.src;
@@ -2320,7 +2329,7 @@ window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['V'], 'view'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
-const INTRO_P = GRAB ? [['Lumi, you’re in my memory. The glitch erased {issue 08}, and it prints {tonight}.'], ['I saved every page as its maker made it. Each one also has versions {with AI}.'], ['But I lost which ones went to print. So {you’re the editor} now.'], ...(FIXED_IDS().length ? [[`${FIXED_IDS().length === 1 ? 'One maker' : 'Some makers'} said {no AI}. ${FIXED_IDS().length === 1 ? 'That page is' : 'Those pages are'} already in your issue, as made.`]] : []), ['Your map is top left: press M. Stuck? Press Q for help.', () => { MINI.ready = true; MINI.on = true; }], [`Take up to ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][WORKS.length - FIXED_IDS().length] || WORKS.length - FIXED_IDS().length} pages. They are {numbered}: start at the {tall blue light}. For each page, {you choose}: no AI, with AI, or personalise it.`, () => { MINI.on = false; }]] : [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
+const INTRO_P = GRAB ? [['Lumi, you’re in my memory. There has been a glitch: {issue 08} is gone, and it prints {tonight}.'], ['I saved every page as its maker made it. Each one also has versions {with AI}.'], ['But I lost which ones went to print. So {you’re the editor} now.'], ...(FIXED_IDS().length ? [[`${FIXED_IDS().length === 1 ? 'One maker' : 'Some makers'} said {no AI}. ${FIXED_IDS().length === 1 ? 'That page is' : 'Those pages are'} already in your issue, as made.`]] : []), [COARSE_T ? 'Your map is top left. Stuck? Tap Help.' /* a phone has no M or Q key */ : 'Your map is top left: press M. Stuck? Press Q for help.', () => { MINI.ready = true; MINI.on = true; }], [`Take up to ${['none', 'one', 'two', 'three', 'four', 'five', 'six'][WORKS.length - FIXED_IDS().length] || WORKS.length - FIXED_IDS().length} pages. They are {numbered}: start at the {tall blue light}. For each page, {you choose}: no AI, with AI, or personalise it.`, () => { MINI.on = false; }]] : [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
 const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
@@ -2567,7 +2576,7 @@ function drawWay(){ requestAnimationFrame(drawWay); const box = $('#wayMarks'); 
     /* not on the screen: no marker (13 Dec: the pills on the edge with an arrow and the distance, "7 m", are taken out). The lamps and the map show where the pages are */
     const isN = m === nx; e.classList.toggle('next', isN); e.classList.toggle('off', !on && !isN); if (!on && !isN) return;
     if (!on){ let dx = x - W / 2, dy = y - H / 2; if (m.back){ dx = (dx > 0 ? -1 : 1) * W; dy = H * 0.12; } const k = Math.min((W / 2 - mx) / Math.abs(dx || 1), (dy < 0 ? H / 2 - top : H / 2 - bot) / Math.abs(dy || 1)); x = W / 2 + dx * k; y = H / 2 + dy * k; rot = Math.atan2(dy, dx) * 180 / Math.PI + 90; /* never over the map, top left */ if (x < 290 && y < 250 && W > 900) y = 250; }
-    e.classList.toggle('edge', !on); e.firstChild.style.transform = `rotate(${rot.toFixed(0)}deg)`; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; { const sp = e.lastChild.lastChild, tx = isN ? (magMine() ? 'Next' : 'Start here') : ''; if (sp.textContent !== tx) sp.textContent = tx; } }); }
+    e.classList.toggle('edge', !on); e.firstChild.style.transform = `rotate(${rot.toFixed(0)}deg)`; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; { const sp = e.lastChild.lastChild, tx = isN ? (magMine() && nk > 0 ? 'Next' : 'Start here') : ''; /* page 1 always says "Start here", also when another page is in her magazine already */ if (sp.textContent !== tx) sp.textContent = tx; } }); }
 requestAnimationFrame(drawWay);
 /* with the hanging pages the map shows only what she needs: herself in the middle, and the six pages around her (a ring: still to take; a small grey dot: in her magazine). Up on the map is the way she is looking */
 function drawRadar(cv, d){ const g = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2 + 14, s = (H / 2 - 34) / 13, TAU = Math.PI * 2, F = '"Montserrat", Arial, sans-serif', c = Math.cos(-d.fwd), sn = Math.sin(-d.fwd), t = performance.now() / 1000;
@@ -3280,8 +3289,8 @@ function issueSays(){ const c = coverNow(); if (!c) return 'My issue has no cove
 function ruleSets(){ const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), n = ps.length, k = ps.filter(p => !p.ai && !p.n && !p.custom).length;
   const plain = !k ? 'Every page in your issue was changed: by AI, by you, or both.' : k === n ? (n === 1 ? 'Your page has no AI and no changes. It is printed exactly as made.' : `All ${n} of your pages have no AI and no changes. They are printed exactly as made.`) : `${k} of your ${n} pages ${k === 1 ? 'has' : 'have'} no AI and no changes. ${k === 1 ? 'It is' : 'They are'} printed exactly as made.`;
   return [['The work', ['Every page starts from the work of a named maker. It remains theirs.', plain, 'The makers’ names stay on every page.']],
-    ['How Glitch uses AI', ['Only the AI versions are made with AI. Tools marked AI show them. All other tools are ordinary.', 'Makers agree before an AI version is made, and review it before it is shown.', 'A person checks every AI version. One that misrepresents a garment or its craft is not used.', 'No maker’s work is used to train AI.'], ['Read the Transparency Transcript ↗', 'https://glitchweb.figma.site/transparency']],
-    ['You agree', ['Your changes are yours. The makers have not reviewed them. They carry your name, never theirs.', 'Nothing hateful, sexual, violent or degrading, about a maker or anyone else.', 'Glitch may review any issue and refuse to print it.']]]; }
+    ['How Glitch uses AI', [DRAW_STYLES.some(s => s.mat) ? 'The AI versions and the brush materials are made with AI. Tools marked AI use them. All other tools are ordinary.' : 'Only the AI versions are made with AI. Tools marked AI show them. All other tools are ordinary.', 'Makers agree before an AI version is made, and review it before it is shown.', 'A person checks every AI version. One that misrepresents a garment or its craft is not used.', 'No maker’s work is used to train AI.'], ['Read the Transparency Transcript ↗', 'https://glitchweb.figma.site/transparency']],
+    ['You agree', ['Your changes are yours. They carry your name, never the makers’.', 'Nothing hateful, sexual, violent or degrading, about a maker or anyone else.', 'The Glitch team reviews every issue before print, and may refuse to print it.']]]; }
 function rulesBox(){ const b = el('div', 'prules'); ruleSets().forEach(([t, items, link]) => { const g = el('div', 'prg'), ul = el('ul'); items.forEach(x => ul.append(el('li', null, x))); g.append(el('b', null, t), ul); if (link){ const a = el('a', 'prlink', link[0]); a.href = link[1]; a.target = '_blank'; a.rel = 'noopener'; g.append(a); } b.append(g); }); return b; }
 function openOrder(){ const O = $('#order'); O.hidden = false; /* in the grab game the slip is about her pages, not one cover */ const SP = GRAB && MAG.length ? slipPages() : null; PRINT_ORD.says = SP ? SP.says : issueSays(); O.className = 'proof' + (PRINT_ORD.done ? ' done' : '');
   const head = el('div', 'phead'), hl = el('div'), bar = el('div', 'cbar'); const RULES = !!SP && !PRINT_ORD.done; hl.append(el('b', null, RULES ? 'Before you sign' : SP ? 'Your issue' : 'Your cover'), el('span', null, RULES ? 'Terms of your issue' : 'Issue 08, ready for print')); bar.setAttribute('aria-hidden', 'true');
@@ -3349,6 +3358,15 @@ function openWall(w, o){ if (!STAGE_LOOK[w.id]){ if (o.onLeave) o.onLeave(); ret
    This is the game's own drawing code, not an AI model: nothing she draws leaves her computer.
    A drawing is a list of lines, each a list of [x, y] points from 0 to 1 across the page, so it draws the same at any size */
 const DRAW_STYLES = [{ id: 'chrome', name: 'Liquid chrome' }, { id: 'glass', name: 'Liquid glass' }, { id: 'neon', name: 'Neon' }];
+/* AI-MADE MATERIALS for the Brush (13 Dec). The AI slider changes the maker's picture; the Brush is her own hand. A material is a square picture made with an AI model
+   beforehand (pearls, lace, sequins…): her line is poured as before (see drawLiquid) and the material is laid over it, lit by the line's round back.
+   Only this is AI about it: the picture of the material. The line is hers, the shading is the game's own code. So the tag says AI only while a material is chosen.
+   A material shows in the Brush only when its picture is there: put the file in art/materials/<id>.jpg and add the id to MAT_ON. With MAT_ON empty nothing changes. */
+const MATS = [{ id: 'pearls', name: 'Pearls' }, { id: 'lace', name: 'Lace' }, { id: 'sequins', name: 'Sequins' }, { id: 'aichrome', name: 'AI chrome' }], MAT_ON = [], MAT_TEX = {};
+function matAdd(id, src){ const m = MATS.find(x => x.id === id); if (!m || MAT_TEX[id]) return; const im = new Image(); im.onload = () => { const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), sq = Math.min(im.width, im.height); x.drawImage(im, (im.width - sq) / 2, (im.height - sq) / 2, sq, sq, 0, 0, n, n);
+  MAT_TEX[id] = { d: x.getImageData(0, 0, n, n).data, n }; DRAW_STYLES.push({ id, name: m.name, mat: true }); STYLE_SAYS[id] = `${m.name}: a material made with AI, along your own line.`; }; im.src = src; }
+MAT_ON.forEach(id => matAdd(id, `art/materials/${id}.jpg`));
+const aiMat = p => { const c = p.custom ? p.w.custom || {} : {}; return !!(c.strokes && MATS.some(m => (c.style || '').startsWith(m.name))); };
 const drawRnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 /* BRUSHES: how her hand lays the line down. Each line she draws keeps the brush it was drawn with (st.b), and every look draws every brush.
    line: as drawn. fine: thin. bold: thick. drops: separate drops along the line. ribbon: a flat pen, wide one way and thin the other */
@@ -3389,7 +3407,7 @@ function drawCrop(g, im, W, H){ const s = Math.max(W / im.width, H / im.height),
    glass shows the picture through itself, bent, with a bright edge where the light leaves it. Both throw a soft shadow on the page.
    fw: how many points wide the map is (smaller is quicker; the result is drawn up to the size of the page) */
 const DRAW_PIC = new WeakMap();
-function drawLiquid(g, W, H, im, paths, glass, fw){ const fh = Math.round(fw * H / W), k = fw / W, n = fw * fh, c = document.createElement('canvas'); c.width = fw; c.height = fh; const x = c.getContext('2d', { willReadFrequently: true });
+function drawLiquid(g, W, H, im, paths, glass, fw, mat){ const fh = Math.round(fw * H / W), k = fw / W, n = fw * fh, c = document.createElement('canvas'); c.width = fw; c.height = fh; const x = c.getContext('2d', { willReadFrequently: true });
   /* the picture's own points at this size, kept for the next time */
   let pics = DRAW_PIC.get(im); if (!pics){ pics = {}; DRAW_PIC.set(im, pics); } let P = pics[fw]; if (!P){ drawCrop(x, im, fw, fh); P = pics[fw] = x.getImageData(0, 0, fw, fh).data; }
   /* 1. her lines in white on black: thick in the middle, thinner at both ends, with a few drops running off the end */
@@ -3419,6 +3437,9 @@ function drawLiquid(g, W, H, im, paths, glass, fw){ const fh = Math.round(fw * H
       if (glass){ /* the picture seen through it, bent towards the middle of the drop; darker at the rim, bright where the light leaves it */
         const j = (cl(y - ny * fw * 0.05, fh - 1) * fw + cl(q - nx * fw * 0.05, fw - 1)) * 4, rim = (1 - nz) * (1 - nz), back = Math.max(0, -(nx * lx + ny * ly)) * (1 - nz) * 170, m = 1.07 - rim * 0.55;
         r = P[j] * m + 12 + back + spec * 240; gg = P[j + 1] * m + 14 + back + spec * 240; b = P[j + 2] * m + 18 + back + spec * 240; }
+      else if (mat){ /* an AI-made material: its picture laid over the line (three across the page, every other one mirrored so no seam shows), pushed a little by the slope so it bends round the line, darker at the rim and lit from the top left */
+        const M = mat.n, uu = q / fw * 3 - nx * 0.05, vv = y / fw * 3 - ny * 0.05, fu = uu - Math.floor(uu / 2) * 2, fv = vv - Math.floor(vv / 2) * 2, j = (cl((fv > 1 ? 2 - fv : fv) * (M - 1), M - 1) * M + cl((fu > 1 ? 2 - fu : fu) * (M - 1), M - 1)) * 4, m = (0.42 + 0.78 * Math.max(0, nx * lx + ny * ly + nz * 0.64)) * (0.62 + 0.38 * nz);
+        r = mat.d[j] * m + spec * 120; gg = mat.d[j + 1] * m + spec * 120; b = mat.d[j + 2] * m + spec * 120; }
       else { /* what it mirrors: rx, ry, rz is where the eye's ray goes after bouncing off this point; u is how far up */
         const rx = 2 * nz * nx, ry = 2 * nz * ny, rz = 2 * nz * nz - 1, u = -ry, mid = 0.42 + 0.3 * rz; let v = u >= 0 ? mid + (1 - mid) * u : mid * (1 + u * 0.75);
         v *= 1 - 0.7 * Math.exp(-(u + 0.22) * (u + 0.22) / 0.008); v += 0.45 * Math.exp(-(u - 0.6) * (u - 0.6) / 0.012) + 0.2 * Math.exp(-(u + 0.72) * (u + 0.72) / 0.02); v *= 0.9 + 0.1 * Math.sin(rx * 5 + 1);
@@ -3488,8 +3509,8 @@ function drawFilter(g, W, H, im, strokes, style, o = {}){ g.globalCompositeOpera
   if (o.mirror) all = all.concat(all.map(({ st, s, part }) => ({ st: Object.assign(st.map(([x, y]) => [1 - x, y]), { b: st.b, z: st.z }), s: s + 5000, part })));
   const paths = all.map(({ st, s, part }) => Object.assign(drawPath(st, W, H, part), { amt, s }));
   if (ai <= 0.02){ paths.forEach(p => drawRaw(g, W, H, p)); return; }
-  const wash = { chrome: ['multiply', 'rgba(206,214,228,.4)'], glass: ['soft-light', 'rgba(150,205,255,.28)'], neon: ['multiply', 'rgba(46,34,92,.62)'], bloom: ['soft-light', 'rgba(255,150,190,.5)'] }[style]; g.globalCompositeOperation = wash[0]; g.globalAlpha = amt; g.fillStyle = wash[1]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (style === 'neon' || style === 'bloom') paths.forEach(p => (style === 'neon' ? drawNeon : drawBloom)(g, W, H, p, p.s)); else drawLiquid(g, W, H, im, paths, style === 'glass', o.res || Math.min(W, 600)); }
+  const wash = { chrome: ['multiply', 'rgba(206,214,228,.4)'], glass: ['soft-light', 'rgba(150,205,255,.28)'], neon: ['multiply', 'rgba(46,34,92,.62)'], bloom: ['soft-light', 'rgba(255,150,190,.5)'] }[style]; /* a material has no wash over the page */ if (wash){ g.globalCompositeOperation = wash[0]; g.globalAlpha = amt; g.fillStyle = wash[1]; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  if (style === 'neon' || style === 'bloom') paths.forEach(p => (style === 'neon' ? drawNeon : drawBloom)(g, W, H, p, p.s)); else drawLiquid(g, W, H, im, paths, style === 'glass', o.res || Math.min(W, 600), MAT_TEX[style]); }
 /* FILTERS. Each one changes a piece of the page in place. px: its pixels (r, g, b, a); w, h: its size; k: how large the page is drawn (1 for the page itself, less for a small preview), so dots, blocks and flutes keep their size against the picture */
 const FX = {
   /* polished metal: dark, a bright band, a darker one, then bright again; skin stays in the light part, so a face is still a face */
@@ -3724,7 +3745,7 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
   $('#apBrushes').replaceChildren(aiB, ...[...FIRST, ...SECOND].map(id => brushes.find(t => t.s.id === id)).filter(Boolean).map(t => t.b), erB); /* Undo works in every tool, so it sits with the tools */ $('#apTabs').append(undoB); $('#apBrushes2').replaceChildren(mirB);
   moreB.onclick = () => { open = !open; sync(); };
   /* the three looks, as small chips: the page itself shows what a look does */
-  const thumbs = DRAW_STYLES.map(s => { const b = el('button', 'apopt', s.name.replace('Liquid ', '')); b.type = 'button'; b.title = `Your lines in ${s.name.toLowerCase()}`; b.onclick = () => { tip = STYLE_SAYS[s.id] || ''; if (style === s.id) return sync(); style = s.id; if (!ready) return sync(); render('wipe'); sync(); }; return { s, b }; });
+  const thumbs = DRAW_STYLES.map(s => { const b = el('button', 'apopt', s.name.replace('Liquid ', '')); b.type = 'button'; b.title = `Your lines in ${s.name.toLowerCase()}`; if (s.mat){ b.classList.add('apmat'); b.append(el('u', null, 'AI')); b.title = `Your lines in ${s.name.toLowerCase()}, a material made with AI`; } b.onclick = () => { tip = STYLE_SAYS[s.id] || ''; if (style === s.id) return sync(); style = s.id; if (!ready) return sync(); render('wipe'); sync(); }; return { s, b }; });
   opts.replaceChildren(el('span', 'aplbl', 'Texture'), ...thumbs.map(t => t.b));
   /* FILTERS: every filter she has (the three of the house, and the ones she added in the shop), each shown on her own page. A tap puts it over the whole page; a tap on it again, or on None, takes it off */
   const fxRow = $('#apFxRow'); let fxFor = '';
@@ -3752,9 +3773,10 @@ function drawOwn(w, d){ const P = $('#aiPick'), panel = $('#apPanel'), cv = $('#
       : brush === 'erase' ? (aiMode && v > 0 ? 'Rub over your lines to take them away. The AI under them stays.' : 'Rub over your lines to take them away.')
       : brush === 'aibrush' ? (v >= N && !masked ? 'The page is all AI already. Choose less AI in the AI slider first.' : 'AI brush: the AI version shows where you brush.')
       : tip ? tip
-      : !strokes.length ? 'Brush: draw on the page. Your line turns to liquid.'
+      : MAT_TEX[style] ? `Your own line, in ${DRAW_STYLES.find(s => s.id === style).name.toLowerCase()}. The material is made with AI.`
+      : !strokes.length ? (DRAW_STYLES.some(s => s.mat) ? 'Brush: draw on the page. Pick a material made with AI, or a liquid.' : 'Brush: draw on the page. Your line turns to liquid.')
       : open ? (pct < 3 ? 'Only your line, nothing added.' : pct <= 40 ? 'Your line, turned to liquid.' : 'The Archive adds curls and copies of your line. Rules, not AI.') : 'Keep drawing, or try another look.';
-    { const how = $('#apHow'), /* the tag says AI for the AI slider, an AI filter and the AI brush: the three that use the pictures made with an AI model */ isAi = tab === 'ai' || (tab === 'filters' && !!AI_MIX[shopFx]) || (tab === 'paint' && brush === 'aibrush'), key = (tools ? (isAi ? 'a' : 'n') : '-') + howT; if (how._k !== key){ how._k = key; how.replaceChildren(...(tools ? [el('span', 'aitag' + (isAi ? ' ai' : ''), isAi ? 'AI' : 'Not AI')] : []), document.createTextNode(howT)); } } };
+    { const how = $('#apHow'), /* the tag says AI for the AI slider, an AI filter and the AI brush: the three that use the pictures made with an AI model */ isAi = tab === 'ai' || (tab === 'filters' && !!AI_MIX[shopFx]) || (tab === 'paint' && (brush === 'aibrush' || (brush !== 'erase' && !!MAT_TEX[style]))), key = (tools ? (isAi ? 'a' : 'n') : '-') + howT; if (how._k !== key){ how._k = key; how.replaceChildren(...(tools ? [el('span', 'aitag' + (isAi ? ' ai' : ''), isAi ? 'AI' : 'Not AI')] : []), document.createTextNode(howT)); } } };
   /* the picture coming up is in "next". After a new line the liquid grows along it; after another change the new picture wipes down behind a line of light */
   const settle = () => { cancelAnimationFrame(anim); if (next){ kg.drawImage(next, 0, 0); next = null; } g.shadowColor = 'transparent'; g.shadowBlur = 0; g.drawImage(keep, 0, 0); };
   const render = how => { if (!ready) return; settle(); const nx = document.createElement('canvas'); nx.width = W; nx.height = H; drawFilter(nx.getContext('2d'), W, H, base, strokes, style, { mirror, ai }); next = nx; sync(); if (!how || still) return settle();
@@ -4020,14 +4042,14 @@ const ppTag = p => el('span', 'ptag', pagePass(p).tag);
 /* the two lines on the cover: whose work the cover is, and whose work everything in the issue is */
 const ppAll = () => MAG.some(id => pageNow(WORKS.find(x => x.id === id)).custom) ? `All works by their makers. Changes by ${ppWho()}.` : 'All works by their makers.';
 /* 13 Dec: the cover carries one simple line: whose work it is, AI or not, and who changed it */
-const covLine = p => `Cover by ${p.ai ? `AI, directed by ${p.names}` : p.names}${isFixed(p.w) ? '' : p.n ? (p.ai ? ' · more AI' : ' · with AI') : (p.ai ? '' : aiTouch(p) ? ' · AI on parts' : ' · no AI')}${p.custom ? ` · adjusted by ${ppWho()}` : ''}`;
+const covLine = p => `Cover by ${p.ai ? `AI, directed by ${p.names}` : p.names}${isFixed(p.w) ? '' : p.n ? (p.ai ? ' · more AI' : ' · with AI') : (p.ai ? '' : aiTouch(p) ? ' · AI on parts' : aiMat(p) ? ' · AI-made material' : ' · no AI')}${p.custom ? ` · adjusted by ${ppWho()}` : ''}`;
 const ppCov = p => { const e = el('span', 'ccred ppcov', covLine(p)); e._p = p; return e; };
 const ppAllEl = () => el('span', 'ccred ppall', ppAll());
 /* her name can come after the pages are drawn (she signs under them): the passports, tabs and cover lines on screen follow it */
 function ppRefresh(){ document.querySelectorAll('.pp').forEach(b => { if (b._p) ppFill(b); }); document.querySelectorAll('.ptag').forEach(t => { t.textContent = `Adjusted by ${ppWho()}`; }); document.querySelectorAll('.ppcov').forEach(e => { if (e._p) e.textContent = covLine(e._p); }); document.querySelectorAll('.ppall').forEach(e => { e.textContent = ppAll(); }); }
 /* the credit in one line, in two parts: the maker first, then what was added and by whom */
 const aiTouch = p => { const c = p.custom ? p.w.custom || {} : {}; return !!(c.aiBrush || /^AI /.test(c.filter || '')); };
-const pageShort = p => [p.ai ? `Made by AI, directed by ${p.names}` : `Original by ${p.names}`, isFixed(p.w) ? 'kept as made, as the maker asked' : p.n ? (p.ai ? `more AI added (version ${p.n} of ${p.max})` : `AI version ${p.n} of ${p.max}`) : (p.ai ? '' : aiTouch(p) ? 'AI on parts' : 'no AI'), p.custom ? `adjusted by ${ppWho()}` : ''].filter(Boolean).join(' · ');
+const pageShort = p => [p.ai ? `Made by AI, directed by ${p.names}` : `Original by ${p.names}`, isFixed(p.w) ? 'kept as made, as the maker asked' : p.n ? (p.ai ? `more AI added (version ${p.n} of ${p.max})` : `AI version ${p.n} of ${p.max}`) : (p.ai ? '' : aiTouch(p) ? 'AI on parts' : aiMat(p) ? 'AI-made material' : 'no AI'), p.custom ? `adjusted by ${ppWho()}` : ''].filter(Boolean).join(' · ');
 const pageLine0 = p => p.ai ? (p.n ? `made by AI, directed by ${p.names}, with more AI added on top` : `made by AI, directed by ${p.names}, as the machine first made it`) : (p.n ? `the work of ${p.names}, with AI added on top` : `the work of ${p.names}, as they made it, with no AI on it`);
 function renderPages(){ const S = $('#magSpread'); S.replaceChildren(); S.classList.remove('solo'); S.classList.add('pages');
   MAG.forEach((id, k) => { const w = WORKS.find(x => x.id === id), p = pageNow(w), cell = el('div', 'mcell'), C = el('div', 'mpage ' + (k ? 'mplain' : 'mcover')), im = el('img', 'cv'); im.alt = p.title; im.draggable = false; im.onerror = () => { im.onerror = null; im.src = w.src; }; im.src = p.src;
