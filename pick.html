@@ -29,7 +29,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=39" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=120"></script>
+<script type="module" src="planet3d.js?v=121"></script>
 <script src="layoutdesk.js?v=9"></script>
 <script type="module" src="hall3d.js?v=5"></script>
 <style>
@@ -44,7 +44,7 @@ window.glitchTrack('open');
   --display:"Montserrat","Helvetica Neue",Arial,sans-serif; --mono:var(--display); color-scheme:dark; }
 button,input,textarea,select{font-family:inherit}
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none /* a phone must not pull the page down to reload it, or bounce it, while she drags */}
 body{margin:0;background:var(--void);color:var(--fg);font-family:var(--display);font-size:14px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
@@ -1113,9 +1113,9 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #planetHud{position:absolute;left:16px;top:14px;display:flex;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);padding:8px 12px;border-radius:4px;background:rgba(9,10,14,.6);border:1px solid rgba(230,234,240,.14)}#planetHud b{color:var(--silver);margin-left:6px}#planetHud #pPlace{margin-left:0;color:#eef1f6}#planetHud #pPlace::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#8ff0ff;margin-right:9px;vertical-align:1px;box-shadow:0 0 8px #8ff0ff}
 #compass{position:absolute;left:50%;transform:translateX(-50%);top:auto;bottom:74px;display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8ff0ff;padding:10px 20px;border-radius:999px;background:rgba(8,10,16,.82);border:1.5px solid rgba(143,240,255,.7);box-shadow:0 0 22px rgba(143,240,255,.25),0 10px 24px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap;z-index:5}#compass svg{width:22px;height:22px}
 #minimap{position:absolute;left:16px;top:58px;width:240px;height:164px;border-radius:4px;background:rgba(7,8,11,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.45);border:1px solid rgba(230,234,240,.14);pointer-events:none;transition:opacity .8s;opacity:0}
-#stick{position:absolute;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.5);touch-action:none}
+#stick{position:absolute;left:28px;bottom:22px;width:120px;height:120px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.5);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:linear-gradient(180deg,#fff,#aeb5c2)}
-#jumpBtn{position:absolute;right:18px;bottom:30px;width:74px;height:74px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.6);color:var(--silver);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;touch-action:none}
+#jumpBtn{position:absolute;right:28px;bottom:30px;width:74px;height:74px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.6);color:var(--silver);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;touch-action:none}
 #planet .hint3{bottom:22px}#planet .deskgo{bottom:62px}#planet:has(#actBtn:not([hidden])) #compass{bottom:106px}/* on touch the Go to label moves up to clear the Step in button */
 #world.over{grid-template-columns:1fr;background:rgba(7,8,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#world.over #tree{display:none}
 /* in 2090 she looks into a frame the way you look into a computer: a monitor, one window, a few files on a plain desktop */
@@ -2323,6 +2323,11 @@ const GNAME = { CHROME: 'Chrome Bank', GARMENT: 'Lookbook Bank', GOWN: 'Atelier 
 const planetDefs = () => CATS.map(c => ({ key: c.key, name: GNAME[c.key], works: c.works.map(([id, title]) => { const w = WORKS.find(x => x.id === id); return { id, title, ar: AR[id] || 0.75, src: w.src, files: [] }; }) }));
 let IN_PLANET = false, PLANET_BUILT = false, FRAME = false;
 const COARSE_T = matchMedia('(pointer:coarse)').matches || !matchMedia('(hover:hover)').matches;
+/* PHONE (13 Dec): a swipe in from the edge of the screen is the phone's own "back", and it closed the game in the middle of a walk (the stick and the jump button sit at the edges).
+   One extra step in the browser's history keeps "back" inside the game: the first touch adds it, and each time it is used up it is added again. Touch screens only: on a computer the back button works as always */
+(() => { if (!COARSE_T) return; let armed = false; const arm = () => { if (armed) return; try { history.pushState({ glitchStay: 1 }, ''); armed = true; } catch (e) {} };
+  ['pointerdown', 'pointerup', 'keydown'].forEach(t => addEventListener(t, arm, true));
+  addEventListener('popstate', () => { armed = false; arm(); try { toast('That swipe is your phone’s “back”. You are still in the game.', 3200); } catch (e) {} }); })();
 /* draws a row of key caps with their labels into a hint bar: items = [[['W','A','S','D'], 'walk'], ...]. Redraws only when it changes */
 window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.classList.add('keys'); box.classList.toggle('near', !!near); if (box.dataset.sig === sig && box.querySelector('.kg')) return; box.dataset.sig = sig; box.replaceChildren();
   items.forEach(([keys, label]) => { const g = document.createElement('span'); g.className = 'kg'; keys.forEach(k => { const kb = document.createElement('kbd'); kb.textContent = k; if (k.length > 1) kb.className = 'wide'; g.appendChild(kb); }); const t = document.createElement('em'); t.textContent = label; g.appendChild(t); box.appendChild(g); }); };

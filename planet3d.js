@@ -16,7 +16,8 @@ const FONT = '"Montserrat", "Helvetica Neue", Arial, sans-serif';
 const canvas = $('#planetCanvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 /* drawn at the screen's real sharpness (also when the page is zoomed in), up to 2x so it stays smooth */
-const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+/* a phone draws at most 1.5 times its screen (a computer 2 times): close to half the pixels of a 3x phone screen at full size, so the Archive is lighter on a phone's memory and battery */
+const DPR = () => Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2);
 renderer.setPixelRatio(DPR()); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x07080d, 0.0095);
