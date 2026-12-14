@@ -2,13 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-/* 15 Dec: at the end the order screen shows the website's own order form in a frame, and that web page holds this game again. A copy of the game that finds itself inside another copy (or inside a local test of one) stops right here: it would only run unseen, and count as a visit. The game shown on the web page in the normal way has just that page above it and is not touched */
-(function(){ try { var n = false, ao = location.ancestorOrigins, i, w;
-  if (ao) for (i = 1; i < ao.length; i++) if (ao[i] === location.origin || /^https?:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(ao[i])) n = true;
-  if (!n && window.parent !== window){ w = window.parent; while (w !== window.top){ w = w.parent; try { if (w.location.origin === location.origin){ n = true; break; } } catch (e) {} } }
-  if (n){ window.GLITCH_NESTED = true; document.documentElement.style.background = '#070707'; window.stop(); document.write('<plaintext style="display:none">'); } } catch (e) {} })();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Perception Paradox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -555,9 +548,9 @@ a.svy{display:inline-block;justify-self:start;font:700 13.5px var(--display);tex
   .pcs{flex:none;width:calc(var(--pw) * 2)}.pcs.one{width:var(--pw)}.pcs:first-child{margin-left:auto}.pcs:last-child{margin-right:auto}
   #pcSlip{margin-bottom:28px}}
 #pcSlip .pcnote{margin-top:10px;font-size:12px;color:#9aa0b0}
-/* 15 Dec, night. The end of the game (class go, once the order is in) stands in the same spot as the opening: the same centred card over the same dimmed, blurred backdrop, with the logo and the title. In the card: her magazine small, one line about her order, and the web page's own order form in a frame. #pcCard is no box at all until then (display:contents), so the order screen before it, and print, are as they were */
+/* 15 Dec, night. The end of the game (class go, once the order is in) stands in the same spot as the opening: the same centred card over the same dimmed, blurred backdrop, with the logo and the title. In the card: her magazine small and one line about her order (the order form is the website's, further down the web page). #pcCard is no box at all until then (display:contents), so the order screen before it, and print, are as they were */
 #pcCard{display:contents}#pcHead{display:none}
-@media screen{#printCopy.go{display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;padding:20px;background:rgba(6,5,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#printCopy.go[hidden]{display:none}
+@media screen{#printCopy.go{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;background:rgba(6,5,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#printCopy.go[hidden]{display:none}
   #printCopy.go .pcbar{display:none}
   #printCopy.go #pcCard{display:grid;gap:14px;width:min(100%,600px);box-sizing:border-box;margin:auto;padding:26px 26px 24px;border-radius:8px;border:1px solid rgba(214,220,230,.3);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86));box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
   #printCopy.go #pcHead{display:grid;gap:14px}#pcHead .logo{height:clamp(60px,14vw,90px);width:auto;justify-self:start;filter:drop-shadow(0 0 18px rgba(143,240,255,.2))}
@@ -567,10 +560,8 @@ a.svy{display:inline-block;justify-self:start;font:700 13.5px var(--display);tex
   #printCopy.go #pcSlip{width:100%;max-width:none;box-sizing:border-box;margin:0;padding:0;font-size:12.5px}
   #printCopy.go #pcSlip div{padding:0;border:0;background:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
   #printCopy.go #pcSlip b,#printCopy.go #pcSlip em,#printCopy.go #pcSlip .pcnote{margin:0}
-  #pcSlip a.pcalt{color:#9aa0b0;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#pcSlip a.pcalt:hover{color:#eef1f5}
-  #pcFormBox{display:none}#printCopy.go #pcFormBox{display:flex;height:clamp(380px,64svh,600px);border-radius:4px;overflow:hidden;background:#f5f5f2}
-  #pcFormBox iframe{flex:1 1 auto;width:100%;min-height:0;border:0}}
-@media print{#pcFormBox,#pcHead{display:none!important}}
+  #pcSlip a.pcalt{color:#9aa0b0;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#pcSlip a.pcalt:hover{color:#eef1f5}}
+@media print{#pcHead{display:none!important}}
 
 
 
@@ -1411,7 +1402,6 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
     <div id="pcHead"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><h1 class="silver">The Perception Paradox</h1></div>
     <div id="pcSheets"></div>
     <div id="pcSlip"></div>
-    <div id="pcFormBox"></div>
   </div>
 </div>
 <!-- rubber-stamp ink for the proof approval stamp: wobbly edges and small dry patches -->
@@ -4255,9 +4245,9 @@ const orderLocked = () => { const st = (PRINT_ORD.want || {}).print; return st =
 /* where "Back to the website" goes once the order is sent: the web page the game is shown on, at the part with the order form */
 const SITE_BACK = 'https://glitchwebfinal.figma.site/perception-paradox#preorder';
 function backToSite(how){ window.glitchTrack(`went back to the web page after the order (${how})`); try { if (window.top === window) location.href = SITE_BACK; else window.top.location.href = SITE_BACK; } catch (x) { if (how === 'button') window.open(SITE_BACK, '_blank', 'noopener'); } }
-/* 15 Dec, evening: the end of the game. Once the order is in, the game's window shows her magazine small at the top and, under it, the web page's own order form ("Reserve your copy") in a frame. The form stays the website's: the game takes no details and sees nothing of what she types there. That web page holds this game again; the copy inside stops itself (the first script in the head). In a test run the frame is a preview only (no scripts, no sending): a test never runs the public game, and never places an order */
-function showReserve(){ const P = $('#printCopy'), box = $('#pcFormBox'); P.classList.add('go'); P.scrollTop = 0;
-  if (!box.firstChild){ const f = el('iframe'); f.title = 'Reserve your copy: the order form on the website'; if (window.GLITCH_TEST) f.setAttribute('sandbox', 'allow-same-origin'); f.src = SITE_BACK; box.append(f); window.glitchTrack('order: the website form is shown under the magazine'); } }
+/* 15 Dec, late: the end of the game. Once the order is in, the game's window is a small card again, in the same spot as the opening: logo, title, her magazine small, and one line about her order. It stays like that; nothing else opens. The order form is the website's own and stands further down on the web page, so the game shows no copy of it (a frame with that form stood here for one evening and was taken out again, as the user asked) */
+function showReserve(){ const P = $('#printCopy'); P.classList.add('go'); P.scrollTop = 0; }
+
 
 
 function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Issue 08 by ${PRINT_ORD.name} · ${n} pages`)); /* 13 Dec: short. One line before she sends; once it is sent, only the line that says so */ if (!wt.print || wt.print === 'failed') box.append(el('span', null, '“Send order” is final. Then fill in your details below.'));
@@ -4265,7 +4255,7 @@ function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.app
     if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : w[2]));
     btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[3]} ✓`; });
   $('#pcBack').hidden = orderLocked();
-  /* once the order is in: the way back to the website with her issue (14 Dec). The survey link that stood here, and after signing, was taken out on 15 Dec as the user asked */ if (wt.print && wt.print !== 'sending' && wt.print !== 'failed'){ /* the end view: magazine small, the website's form under it (showReserve). One small link stays, for a browser that shows no form in the frame */ const alt = el('a', 'pcalt', 'No form below? Open it on the website ▶'); alt.href = SITE_BACK; alt.target = '_top'; alt.rel = 'noopener'; alt.addEventListener('click', e => { e.preventDefault(); backToSite('button'); }); box.append(alt); if (window.GLITCH_TEST) box.append(el('span', 'pcnote', 'Test run: the form is a preview only.')); showReserve(); } else $('#printCopy').classList.remove('go');
+  /* once the order is in: the way back to the website with her issue (14 Dec). The survey link that stood here, and after signing, was taken out on 15 Dec as the user asked */ if (wt.print && wt.print !== 'sending' && wt.print !== 'failed'){ /* the end card (showReserve). One small link: it moves the web page down to its order form; with no web page around the game it opens the website there */ const alt = el('a', 'pcalt', 'Go to the form ▶'); alt.href = SITE_BACK; alt.target = '_top'; alt.rel = 'noopener'; alt.addEventListener('click', e => { e.preventDefault(); backToSite('button'); }); box.append(alt); showReserve(); } else $('#printCopy').classList.remove('go');
   $('#pcSlip').replaceChildren(box); }
 /* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
    Only when that script says it takes print orders (its answer to a plain GET says "Print orders: on"): an older script would try to put the file in a cell of the sheet. Nothing is sent in a test run.
