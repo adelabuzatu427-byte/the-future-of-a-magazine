@@ -548,20 +548,14 @@ a.svy{display:inline-block;justify-self:start;font:700 13.5px var(--display);tex
   .pcs{flex:none;width:calc(var(--pw) * 2)}.pcs.one{width:var(--pw)}.pcs:first-child{margin-left:auto}.pcs:last-child{margin-right:auto}
   #pcSlip{margin-bottom:28px}}
 #pcSlip .pcnote{margin-top:10px;font-size:12px;color:#9aa0b0}
-/* 15 Dec, night. The end of the game (class go, once the order is in) stands in the same spot as the opening: the same centred card over the same dimmed, blurred backdrop, with the logo and the title. In the card: her magazine small and one line about her order (the order form is the website's, further down the web page). #pcCard is no box at all until then (display:contents), so the order screen before it, and print, are as they were */
-#pcCard{display:contents}#pcHead{display:none}
-@media screen{#printCopy.go{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;background:rgba(6,5,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#printCopy.go[hidden]{display:none}
-  #printCopy.go .pcbar{display:none}
-  #printCopy.go #pcCard{display:grid;gap:14px;width:min(100%,600px);box-sizing:border-box;margin:auto;padding:26px 26px 24px;border-radius:8px;border:1px solid rgba(214,220,230,.3);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86));box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
-  #printCopy.go #pcHead{display:grid;gap:14px}#pcHead .logo{height:clamp(60px,14vw,90px);width:auto;justify-self:start;filter:drop-shadow(0 0 18px rgba(143,240,255,.2))}
-  #pcHead h1{margin:0;font-size:clamp(15px,3.4vw,24px);letter-spacing:.06em;white-space:nowrap}
-  #printCopy.go #pcSheets{min-width:0;gap:16px;padding:24px 0 8px;--pw:clamp(58px,calc((100% - 48px) / var(--n,6)),120px)}
-  #printCopy.go .pcs{box-shadow:0 8px 22px rgba(0,0,0,.5)}
-  #printCopy.go #pcSlip{width:100%;max-width:none;box-sizing:border-box;margin:0;padding:0;font-size:12.5px}
-  #printCopy.go #pcSlip div{padding:0;border:0;background:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
-  #printCopy.go #pcSlip b,#printCopy.go #pcSlip em,#printCopy.go #pcSlip .pcnote{margin:0}
-  #pcSlip a.pcalt{color:#9aa0b0;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#pcSlip a.pcalt:hover{color:#eef1f5}}
-@media print{#pcHead{display:none!important}}
+/* 15 Dec: on the right of the slip, "Play again" and the music's switch. On a phone they stand under the text */
+#pcSlip div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:start}#pcSlip div>*{grid-column:1}
+#pcSlip .pcside{grid-column:2;grid-row:1 / span 5;align-self:center;display:grid;gap:10px;justify-items:end}#pcSlip .pcside[hidden]{display:none}
+.pcagain{font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#eef1f5;background:none;border:1.5px solid #8a90a0;border-radius:4px;padding:11px 16px;cursor:pointer;white-space:nowrap}.pcagain:hover{background:#eef1f5;color:#0b0c10}
+.pcmus{font:inherit;font-size:12px;color:#9aa0b0;background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pcmus:hover{color:#eef1f5}
+@media (max-width:520px){#pcSlip div{grid-template-columns:minmax(0,1fr)}#pcSlip .pcside{grid-column:1;grid-row:auto;grid-auto-flow:column;justify-content:start;align-items:center;gap:16px;margin-top:14px}}
+@media print{.pcside{display:none!important}}
+
 
 
 
@@ -1398,11 +1392,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 <!-- the paper copy: her issue as A4 sheets, shown before it goes to the printer -->
 <div id="printCopy" hidden>
   <div class="pcbar"><b>Order your issue</b><span id="pcCount"></span><button class="btn ghost" id="pcBack" type="button">Back</button><button class="btn" id="pcPrint" type="button">Send order ▶</button></div>
-  <div id="pcCard">
-    <div id="pcHead"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><h1 class="silver">The Perception Paradox</h1></div>
-    <div id="pcSheets"></div>
-    <div id="pcSlip"></div>
-  </div>
+  <div id="pcSheets"></div>
+  <div id="pcSlip"></div>
 </div>
 <!-- rubber-stamp ink for the proof approval stamp: wobbly edges and small dry patches -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="stampInk" x="-4%" y="-8%" width="108%" height="116%">
@@ -4236,7 +4227,7 @@ function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S 
   /* on screen the pages lie as a magazine: the cover on its own, then two pages side by side with the fold between them. On paper each page is still one A4 sheet */
   for (let k = 0; k < shs.length; k += k ? 2 : 1){ const gp = shs.slice(k, k ? k + 2 : 1), sp = el('div', gp.length < 2 ? 'pcs one' : 'pcs'); sp.dataset.l = !k ? 'Cover' : gp.length < 2 ? `Page ${k + 1}` : `Pages ${k + 1} and ${k + 2}`; sp.append(...gp); S.append(sp); }
   paperSlip(shs.length);
-  $('#pcCount').textContent = `${shs.length} pages · A4`; S.style.setProperty('--n', Math.max(3, shs.length)); document.body.classList.add('papercopy'); P.classList.remove('go'); P.hidden = false; P.scrollTop = 0; S.scrollLeft = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); }
+  $('#pcCount').textContent = `${shs.length} pages · A4`; document.body.classList.add('papercopy'); P.hidden = false; P.scrollTop = 0; S.scrollLeft = 0; window.glitchTrack('paper copy: opened'); $('#pcPrint').focus(); technoStart(); }
 /* the order slip under the magazine. There is one way to order: Send order, which sends her issue to the magazine (Glitch) as a print order. (By email was taken out again.)
    PRINT_ORD.want.print / .email: '' not ordered, 'sending', 'sent', 'failed', 'off' (a test run, or a sheet script that takes no files: the order is then the row in the sheet only) */
 const ORDER_WAYS = { print: ['Send order', 'print order', 'Order sent. Fill in your details below.', 'Order sent'] };
@@ -4245,18 +4236,45 @@ const orderLocked = () => { const st = (PRINT_ORD.want || {}).print; return st =
 /* where "Back to the website" goes once the order is sent: the web page the game is shown on, at the part with the order form */
 const SITE_BACK = 'https://glitchwebfinal.figma.site/perception-paradox#preorder';
 function backToSite(how){ window.glitchTrack(`went back to the web page after the order (${how})`); try { if (window.top === window) location.href = SITE_BACK; else window.top.location.href = SITE_BACK; } catch (x) { if (how === 'button') window.open(SITE_BACK, '_blank', 'noopener'); } }
-/* 15 Dec, late: the end of the game. Once the order is in, the game's window is a small card again, in the same spot as the opening: logo, title, her magazine small, and one line about her order. It stays like that; nothing else opens. The order form is the website's own and stands further down on the web page, so the game shows no copy of it (a frame with that form stood here for one evening and was taken out again, as the user asked) */
-function showReserve(){ const P = $('#printCopy'); P.classList.add('go'); P.scrollTop = 0; }
+/* 15 Dec, last: there is ONE screen at the end, the order screen (an end card stood here for a day and is out again). Once the order is in, "Fill in your details" takes her back to the website, to its order form. Inside the web page that is a move of the page: the game stays above, as it is. If the game still fills the view a moment later, the web page had it in full screen (its "Open in full screen" button; a frame cannot leave that by itself): then the web page is loaded again at its form, which ends full screen. Opened in a tab of its own, the tab goes to the website's form */
+const SITE_BACK_FULL = 'https://glitchwebfinal.figma.site/perception-paradox?from=game#preorder';
+function toForm(){ const bar = $('#printCopy .pcbar'); technoStop(); backToSite('button'); if (window.top === window || window.GLITCH_TEST) return;
+  setTimeout(() => { const io = new IntersectionObserver(es => { io.disconnect(); if (es[0].intersectionRatio > .9){ window.glitchTrack('left full screen for the order form'); try { window.top.location.href = SITE_BACK_FULL; } catch (x) {} } }); io.observe(bar); }, 1200); }
 
 
 
-function paperSlip(n){ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Issue 08 by ${PRINT_ORD.name} · ${n} pages`)); /* 13 Dec: short. One line before she sends; once it is sent, only the line that says so */ if (!wt.print || wt.print === 'failed') box.append(el('span', null, '“Send order” is final. Then fill in your details below.'));
+
+/* 15 Dec: soft techno on the order screen. No sound file: the browser makes it (Web Audio), four bars that go round: a kick on every beat, hats between, a clap on 2 and 4, a rolling bass, a few quiet chords. It is kept low (TECHNO.vol). It starts when the order screen opens (her click on "Order a copy" is what lets a browser play sound), stops when she leaves it or goes to the website's form, and when the tab is out of view. "Music: on / off" on the slip is the switch.
+   technoRig and technoStep take the audio context they work in, so the loop can also be made off-line to measure how loud it is */
+const TECHNO = { on: true, vol: .3, bpm: 124, ctx: null, rig: null, t: 0, step: 0, timer: 0 };
+function technoRig(c){ const out = c.createGain(), bus = c.createDynamicsCompressor(), nb = c.createBuffer(1, Math.floor(c.sampleRate * .3), c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; bus.threshold.value = -18; bus.ratio.value = 4; bus.connect(out); out.connect(c.destination); return { out, bus, noise: nb }; }
+function technoStep(c, rig, s, t){ const b = s % 16, bar = (s >> 4) % 4, root = [55, 55, 43.65, 49][bar];
+  const env = (peak, dur) => { const g = c.createGain(); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); g.connect(rig.bus); return g; };
+  const noise = (type, hz, peak, dur) => { const src = c.createBufferSource(), fl = c.createBiquadFilter(); src.buffer = rig.noise; fl.type = type; fl.frequency.value = hz; src.connect(fl); fl.connect(env(peak, dur)); src.start(t); src.stop(t + dur + .02); };
+  if (b % 4 === 0){ const o = c.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + .11); o.connect(env(.9, .3)); o.start(t); o.stop(t + .32); }
+  if (b % 4 === 2) noise('highpass', 7000, .16, .09); else if (b % 2 === 1) noise('highpass', 9000, .05, .03);
+  if (b === 4 || b === 12) noise('bandpass', 1700, .2, .13);
+  if (b % 4 !== 0){ const o = c.createOscillator(), fl = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = root * (b === 7 || b === 15 ? 2 : 1); fl.type = 'lowpass'; fl.Q.value = 6; fl.frequency.setValueAtTime(620, t); fl.frequency.exponentialRampToValueAtTime(170, t + .1); o.connect(fl); fl.connect(env(.3, .12)); o.start(t); o.stop(t + .14); }
+  if ((b === 3 || b === 6 || b === 11) && bar !== 1) [1, bar < 2 ? 1.189 : 1.26, 1.498].forEach(k => { const o = c.createOscillator(), fl = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = root * 4 * k; fl.type = 'lowpass'; fl.frequency.value = 1400; o.connect(fl); fl.connect(env(.04, .24)); o.start(t); o.stop(t + .26); }); }
+function technoTick(){ const c = TECHNO.ctx, d = 15 / TECHNO.bpm; if (TECHNO.t < c.currentTime) TECHNO.t = c.currentTime + .05; while (TECHNO.t < c.currentTime + .25){ technoStep(c, TECHNO.rig, TECHNO.step, TECHNO.t); TECHNO.t += d; TECHNO.step = (TECHNO.step + 1) % 64; } }
+function technoLabel(){ const b = $('#pcSlip .pcmus'); if (b) b.textContent = `Music: ${TECHNO.timer ? 'on' : 'off'}`; }
+function technoStart(){ const AC = window.AudioContext || window.webkitAudioContext; if (!TECHNO.on || TECHNO.timer || !AC || document.hidden) return;
+  try { const c = TECHNO.ctx || (TECHNO.ctx = new AC()), rig = TECHNO.rig || (TECHNO.rig = technoRig(c)); if (!rig.set){ rig.out.gain.value = 0; rig.set = true; } c.resume(); rig.out.gain.cancelScheduledValues(c.currentTime); rig.out.gain.setTargetAtTime(TECHNO.vol, c.currentTime, .5); TECHNO.t = c.currentTime + .08; TECHNO.step = 0; TECHNO.timer = setInterval(technoTick, 40); technoTick(); } catch (e) {} technoLabel(); }
+function technoStop(){ if (!TECHNO.timer) return; clearInterval(TECHNO.timer); TECHNO.timer = 0; const c = TECHNO.ctx, g = TECHNO.rig.out.gain; g.cancelScheduledValues(c.currentTime); g.setTargetAtTime(0, c.currentTime, .12); setTimeout(() => { if (!TECHNO.timer) c.suspend(); }, 800); technoLabel(); }
+addEventListener('pointerdown', () => { if (TECHNO.timer && TECHNO.ctx.state === 'suspended') TECHNO.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) technoStop(); else if (!$('#printCopy').hidden) technoStart(); });
+function paperSlip(n){
+ const box = el('div'), wt = PRINT_ORD.want || {}; box.append(el('b', null, 'Your order'), el('span', null, `Issue 08 by ${PRINT_ORD.name} · ${n} pages`)); /* 13 Dec: short. One line before she sends; once it is sent, only the line that says so */ if (!wt.print || wt.print === 'failed') box.append(el('span', null, '“Send order” is final. Then fill in your details below.'));
   Object.keys(ORDER_WAYS).forEach(k => { const st = wt[k], w = ORDER_WAYS[k], btn = $('#pcPrint');
     if (st) box.append(el('em', null, st === 'sending' ? 'Sending your order…' : st === 'failed' ? 'That did not go through. Press the button again.' : w[2]));
     btn.textContent = !st ? `${w[0]} ▶` : st === 'sending' ? 'Sending…' : st === 'failed' ? 'Try again ▶' : `${w[3]} ✓`; });
   $('#pcBack').hidden = orderLocked();
-  /* once the order is in: the way back to the website with her issue (14 Dec). The survey link that stood here, and after signing, was taken out on 15 Dec as the user asked */ if (wt.print && wt.print !== 'sending' && wt.print !== 'failed'){ /* the end card (showReserve). One small link: it moves the web page down to its order form; with no web page around the game it opens the website there */ const alt = el('a', 'pcalt', 'Go to the form ▶'); alt.href = SITE_BACK; alt.target = '_top'; alt.rel = 'noopener'; alt.addEventListener('click', e => { e.preventDefault(); backToSite('button'); }); box.append(alt); showReserve(); } else $('#printCopy').classList.remove('go');
+  /* once the order is in: the way back to the website with her issue (14 Dec). The survey link that stood here, and after signing, was taken out on 15 Dec as the user asked */ if (wt.print && wt.print !== 'sending' && wt.print !== 'failed'){ /* the way back to the website's order form (toForm) */ const sb = el('a', 'pgo svy site', 'Fill in your details ▶'); sb.href = SITE_BACK; sb.target = '_top'; sb.rel = 'noopener'; sb.addEventListener('click', e => { e.preventDefault(); toForm(); }); box.append(sb); }
+  /* 15 Dec: on the right, "Play again" (the game from the start; before the order is sent it asks once more, her issue would be gone) and the music's switch */ const side = el('nav', 'pcside'), ag = el('button', 'pcagain', 'Play again'), mu = el('button', 'pcmus', `Music: ${TECHNO.timer ? 'on' : 'off'}`), isIn = wt.print && wt.print !== 'sending' && wt.print !== 'failed'; ag.type = mu.type = 'button';
+  ag.addEventListener('click', () => { if (!isIn && !ag.dataset.sure){ ag.dataset.sure = '1'; ag.textContent = 'Start over?'; setTimeout(() => { delete ag.dataset.sure; ag.textContent = 'Play again'; }, 4000); return; } window.glitchTrack('play again from the order screen'); location.reload(); });
+  mu.addEventListener('click', () => { TECHNO.on = !TECHNO.timer; window.glitchTrack(`music ${TECHNO.on ? 'on' : 'off'}`); if (TECHNO.on) technoStart(); else technoStop(); }); side.append(ag, mu); side.hidden = wt.print === 'sending'; box.append(side);
   $('#pcSlip').replaceChildren(box); }
+
 /* The pictures go with the order: her issue as one PDF file (her pages as she made them, her own changes on them), sent to the magazine's sheet script, which keeps it in a Drive folder and adds a line to the sheet "Print orders".
    Only when that script says it takes print orders (its answer to a plain GET says "Print orders: on"): an older script would try to put the file in a cell of the sheet. Nothing is sent in a test run.
    The answer: 'sent', 'failed', or 'off' (a test run, no consent, or a script that takes no files: then the order is the row in the sheet only) */
@@ -4265,7 +4283,7 @@ async function sendOrderPdf(want){ const url = window.GLITCH_CONFIG.SHEET_URL; i
   const pdf = await issuePdf('print'), b64 = await new Promise((r, no) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(pdf.blob); });
   const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'print', at: new Date().toISOString(), id: window.GLITCH_SESSION, name: PRINT_ORD.name, email: PLAYER.email, pages: pdf.pages, wants: want, file: `${want === 'email' ? 'email' : 'print'}-${pdf.file}`, pdf: b64 }) });
   return /^ok/.test(await res.text()) ? 'sent' : 'failed'; }
-function closePaperCopy(){ if (orderLocked()) return; $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
+function closePaperCopy(){ if (orderLocked()) return; technoStop(); $('#printCopy').hidden = true; document.body.classList.remove('papercopy'); openOrder(); $('#order').scrollIntoView({ block: 'center' }); }
 $('#pcBack').addEventListener('click', closePaperCopy);
 /* the magazine lies in a row: the mouse wheel slides it sideways while there is more to see that way */
 $('#pcSheets').addEventListener('wheel', e => { const S = e.currentTarget, d = e.deltaY; if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(d) || S.scrollWidth <= S.clientWidth + 2) return; if ((d > 0 && S.scrollLeft + S.clientWidth >= S.scrollWidth - 1) || (d < 0 && S.scrollLeft <= 0)) return; e.preventDefault(); S.scrollLeft += d; }, { passive: false });
@@ -4273,7 +4291,7 @@ $('#printCopy').addEventListener('keydown', e => { e.stopPropagation(); if (e.ke
 /* Send order: the order goes to the magazine. It is one more row in the study's sheet (stage 'order: print order'), then her pages as one file, whose name starts with print-. It is sent once */
 async function orderWay(k){ const wt = PRINT_ORD.want = PRINT_ORD.want || {}, w = ORDER_WAYS[k], n = document.querySelectorAll('#pcSheets .pcp').length; if (wt[k] === 'sending' || wt[k] === 'sent' || wt[k] === 'off') return;
   if (!wt[k]){ PRINT_ORD.paper = true; PRINT_ORD.wants = [PRINT_ORD.wants, w[1]].filter(Boolean).join(' + '); window.glitchTrack(`order: ${w[1]}`); if (LAST_SUM) sendResults(LAST_SUM, `order: ${w[1]}`); }
-  wt[k] = 'sending'; paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); try { wt[k] = await sendOrderPdf(k); } catch (e) { wt[k] = 'failed'; } window.glitchTrack(`order: ${w[1]}, pages ${wt[k]}`);
+  wt[k] = 'sending'; paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); try { wt[k] = await sendOrderPdf(k); } catch (e) { wt[k] = 'failed'; } window.glitchTrack(`order: ${w[1]}, pages ${wt[k]}`); if ((wt[k] === 'sent' || wt[k] === 'off') && window.parent !== window) try { window.parent.postMessage({ type: 'glitch-order-sent' }, '*'); } catch (e) {}
   paperSlip(n); $('#pcSlip').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 $('#pcPrint').addEventListener('click', () => orderWay('print'));
 /* what the slip under her issue says in grab mode: one sentence, then each page in order */
