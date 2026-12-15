@@ -546,7 +546,7 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
   /* the bank walkways run right up to the doorstep (4.4 m from the middle of the hall) */
   /* only two walkways: to the one bank and to the core. The third, which led to an empty spot where no bank stands, is gone */
   /* the two walkways meet in the middle and run on as one: there is no round plate between them any more */
-  walk(S.start, S.gal1, 4.5, 0); walk(S.start, S.well, 11.5, 0);
+  /* 15 Dec: the long path is not laid any more, as the user asked ("get rid of this long path"). The floor is the bare board; the round plate where she starts stays. The lines of the two walkways are still known (WALKS, below), only for the glowing arrows. The version with the path is kept in _past/2026-12-15-with-long-path. To lay it again: walk(S.start, S.gal1, 4.5, 0); walk(S.start, S.well, 11.5, 0); */
   /* a round plate with a glowing rim: one at the crossing, and the same one where she starts, in front of the core */
   const pad = (x, z) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(x, terrainH(x, z) + 0.06, z); plate.receiveShadow = true; scene.add(plate);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); };
