@@ -3364,7 +3364,7 @@ function openOrder(){ const O = $('#order'); O.hidden = false; /* in the grab ga
       const dg = el('button', 'pgo', PRINT_ORD.digital ? 'Save the file again ▶' : 'Save it as a file (PDF) ▶'); dg.type = 'button'; dg.addEventListener('click', () => saveDigital(dg)); /* the two buttons sit together: side by side where there is room, one under the other with a small gap on a phone */ const two = el('div', 'pbtns'); two.append(dg, pc); sign.append(two, el('p', 'pnote', window.GLITCH_TEST ? 'Test run: nothing was sent.' : 'Your issue and your choices are saved.')); } }
   else { const nm = el('input', 'sig'), go = el('button', 'pgo', SP ? 'Sign my issue' : 'Sign and print my cover'), err = el('span', 'perr');
     nm.type = 'text'; nm.maxLength = 40; nm.placeholder = 'sign here'; nm.autocomplete = 'off'; nm.spellcheck = false; nm.value = PRINT_ORD.name; nm.setAttribute('aria-label', 'Your signature: type your name'); go.type = 'button'; err.hidden = true;
-    nm.addEventListener('input', () => { PRINT_ORD.name = nm.value.trim(); err.hidden = true; const e = $('#edBy'); if (e){ e.textContent = PRINT_ORD.name ? `${SP ? 'Issue' : 'Cover'} by ${PRINT_ORD.name}` : ''; e.hidden = !PRINT_ORD.name; } ppRefresh(); });
+    nm.addEventListener('input', () => { PRINT_ORD.name = nm.value.trim(); err.hidden = true; const e = $('#edBy'); if (e){ e.textContent = PRINT_ORD.name ? `${SP ? 'Issue for' : 'Cover by'} ${PRINT_ORD.name}` : ''; e.hidden = !PRINT_ORD.name; } ppRefresh(); });
     const order = () => { const n = nm.value.trim(); if (n.length < 2){ err.textContent = 'Type your name on the line to sign.'; err.hidden = false; nm.focus(); return; }
       PRINT_ORD.name = n; PRINT_ORD.done = true; window.glitchTrack(SP ? 'signed and printed the issue' : 'signed and printed the cover'); if (LAST_SUM) sendResults(LAST_SUM, SP ? 'issue printed' : 'cover printed'); if (SP) renderPages(); openOrder(); };
     go.addEventListener('click', order); nm.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') order(); });
@@ -4221,7 +4221,7 @@ const pageShort = p => pageRows(p).join(' · ');
 const pageLine0 = p => p.ai ? (p.n ? `made with AI, directed by ${p.names}, with more AI added on top` : `made with AI, directed by ${p.names}, as the machine first made it`) : (p.n ? `the work of ${p.names}, with AI added on top` : `the work of ${p.names}, as they made it, with no AI on it`);
 function renderPages(){ const S = $('#magSpread'); S.replaceChildren(); S.classList.remove('solo'); S.classList.add('pages');
   MAG.forEach((id, k) => { const w = WORKS.find(x => x.id === id), p = pageNow(w), cell = el('div', 'mcell'), C = el('div', 'mpage ' + (k ? 'mplain' : 'mcover')), im = el('img', 'cv'); im.alt = p.title; im.draggable = false; im.onerror = () => { im.onerror = null; im.src = w.src; }; im.src = p.src;
-    C.append(im); if (!k){ const L = el('div', 'lines'), ed = el('span', null, PRINT_ORD.name ? `Issue by ${PRINT_ORD.name}` : ''); ed.id = 'edBy'; ed.hidden = !PRINT_ORD.name; L.append(el('b', null, 'The new couture'), ed, ppCov(p)); C.append(el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); }
+    C.append(im); if (!k){ const L = el('div', 'lines'), ed = el('span', null, PRINT_ORD.name ? `Issue for ${PRINT_ORD.name}` : ''); ed.id = 'edBy'; ed.hidden = !PRINT_ORD.name; L.append(el('b', null, 'The new couture'), ed, ppCov(p)); C.append(el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); }
     else C.append(el('span', 'pno', `0${k + 1}`));
     if (p.custom) C.append(ppTag(p));
     /* under the page, what it really is: she took it with her eyes, now she reads whose work it is and how much AI is on it */
@@ -4300,7 +4300,7 @@ function pdfOf(jpgs, W, H){ const enc = new TextEncoder(), parts = [], offs = []
   put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`); return new Blob(parts, { type: 'application/pdf' }); }
 /* her issue as one PDF file. kind: 'digital' for the file she saves herself, 'print' for the copy that goes with her print order */
 async function issuePdf(kind){
-  { const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), F = getComputedStyle(document.documentElement).getPropertyValue('--display').trim() || 'Arial, sans-serif', W = 1240, H = 1754, name = (PRINT_ORD.name || '').trim(), by = name ? `Issue by ${name}` : 'Your issue';
+  { const ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), F = getComputedStyle(document.documentElement).getPropertyValue('--display').trim() || 'Arial, sans-serif', W = 1240, H = 1754, name = (PRINT_ORD.name || '').trim(), by = name ? `Issue for ${name}` : 'Your issue';
     const load = src => new Promise(r => { if (!src) return r(null); const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     /* the tab on the edge of a page she changed herself: it reads from top to bottom, on the right edge */
@@ -4326,7 +4326,7 @@ async function saveDigital(btn){ if (!MAG.length || btn.disabled) return; btn.di
 function openPaperCopy(){ if (!MAG.length) return; const P = $('#printCopy'), S = $('#pcSheets'), ps = MAG.map(id => pageNow(WORKS.find(x => x.id === id))), shs = []; S.replaceChildren();
   const pic = p => { const im = el('img'); im.alt = p.title; im.draggable = false; im.onerror = () => { im.onerror = null; im.src = p.w.src; }; im.src = p.src; return im; };
   ps.forEach((p, k) => { const sh = el('div', 'pcp'); sh.append(pic(p));
-    if (!k){ const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', null, `Issue by ${PRINT_ORD.name}`), ppCov(p)); sh.append(el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); }
+    if (!k){ const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', null, `Issue for ${PRINT_ORD.name}`), ppCov(p)); sh.append(el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); }
     else { const c = el('div', 'cap'), t = el('div', 'capt'); t.append(el('b', null, p.title), ppBox(p)); c.append(t, el('i', null, `0${k + 1}`)); sh.append(c); }
     if (p.custom) sh.append(ppTag(p));
     shs.push(sh); });
